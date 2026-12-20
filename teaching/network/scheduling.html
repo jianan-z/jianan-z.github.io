@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f4f7fc">
+<title>网络调度 · 机器人搬运与无线传输</title>
+<style>
+:root {
+ color-scheme:light;
+ --ink:#172845; --muted:#60718e; --dim:#7a8aa5; --line:#e2e9f4; --blue:#235ff3;
+ --red:#e74451; --green:#099b78; --pale:#edf4ff;
+ --u:clamp(20px,2.1vw,32px); --gap:clamp(16px,1.65vw,26px);
+ --bar:clamp(68px,8.4vh,84px); --hero:clamp(145px,20vh,200px);
+ font-family: -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",Arial,sans-serif;
+ font-size:16px; color:var(--ink); background:#f4f7fc; font-synthesis:weight;
+}
+*{box-sizing:border-box}
+body,h1,h2,p,ol{margin:0}
+body{min-height:100vh;background:linear-gradient(#f0f6ff 0,#f5f8fd 54%,#f3f6fb 100%);-webkit-font-smoothing:antialiased}
+button{appearance:none;position:relative;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0;border:0;background:none;color:inherit;cursor:pointer;font:inherit;font-weight:500;touch-action:manipulation;user-select:none;-webkit-tap-highlight-color:transparent;transition:background .16s,color .16s,box-shadow .16s,transform .16s}
+button:focus-visible{outline:3px solid #6698fc;outline-offset:4px;border-radius:6px}
+button:disabled{cursor:default}
+button:active:enabled{transform:scale(.976)}
+[hidden]{display:none!important}
+.ico {width:1.2em;height:1.2em;flex:none;fill:none;stroke:currentColor;stroke-width:1.85;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.wrap{width:min(90%,1344px);margin-inline:auto}
+header{background:#fff;border-bottom:1px solid var(--line)}
+.bar,.brand,nav,.tools,.headline,h2,.legend,.legend span,.message,.rel-title,.actions,#selection,.log-select,.tag,.state,.meta,.draft{display:flex;align-items:center}
+.bar,.headline{justify-content:space-between}
+.bar{height:var(--bar)}
+.brand{gap:12px;font-size:clamp(20px,1.6vw,25px);font-weight:720;letter-spacing:.02em;white-space:nowrap}
+.brand svg{width:1.86em;height:1.86em}
+nav{height:100%;gap:clamp(24px,3vw,55px);margin-right:0}
+nav button{color:#526480;height:100%;font-size:clamp(16px,1.2vw,19px);font-weight:550;gap:9px;padding:0 7px}
+nav button[aria-pressed=true],nav button:hover,.tools button:hover,.small:hover{color:var(--blue)}
+nav button[aria-pressed=true]{font-weight:650}
+nav button[aria-pressed=true]::after{content:"";height:3px;border-radius:3px;position:absolute;bottom:0;left:2px;right:2px;background:var(--blue)}
+.tools{gap:20px;color:#50617b;font-size:15px}
+#rules{height:42px}
+#fullscreen,#close-dialog{height:38px;width:38px;border-radius:10px;border:1px solid #dce4ef;font-size:17px}
+#fullscreen:hover,#close-dialog:hover{background:#f0f5ff}
+.intro{height:var(--hero);display:flex;align-items:center;justify-content:space-between;position:relative}
+.intro>div{z-index:1}
+h1{font-size:clamp(26px,2.38vw,38px);font-weight:720;line-height:1.4;letter-spacing:.015em}
+.intro p{font-size:clamp(16px,1.25vw,20px);line-height:1.68;margin-top:11px;color:#516480}
+.intro b{font-weight:680;color:var(--blue)}
+.art{width:39%;height:100%;position:absolute;right:-.1%;top:2%;pointer-events:none}
+body:not([data-scene=wireless]) .wireless-art,body[data-scene=wireless] .warehouse-art{display:none}
+.workspace{display:grid;grid-template-columns:minmax(0,2.07fr) minmax(340px,1fr);gap:var(--gap);padding-bottom:clamp(20px,4vh,52px)}
+.card{border:1px solid #e0e8f5;box-shadow:0 5px 18px rgba(48,76,131,.045),0 1px 3px rgba(48,76,131,.04);border-radius:21px;background:#fff}
+.board{display:grid;grid-template-rows:1.24fr 1fr;min-height:clamp(540px,calc(95vh - var(--bar) - var(--hero)),760px);overflow:hidden}
+.physical,.relation{position:relative;isolation:isolate;display:flex;flex-direction:column;padding:var(--u);padding-block:calc(.9 * var(--u));min-height:0}
+.physical::before,.relation::before{content:"";position:absolute;z-index:-1;inset:0;background-image:radial-gradient(#e0e8f6 .95px,transparent 1px);background-position:center;background-size:19px 19px;mask-image:linear-gradient(transparent 12%,#000 42%,#000 62%,transparent 93%)}
+.relation::before{opacity:.65}
+.relation{border-top:1px solid var(--line);padding-bottom:calc(.6 * var(--u))}
+h2{font-size:clamp(19px,1.42vw,23px);font-weight:680;line-height:1.4;gap:10px;letter-spacing:.01em}
+h2 .ico{color:var(--blue);width:1.16em;height:1.16em;stroke-width:2}
+.legend{gap:clamp(13px,1.55vw,28px);font-size:clamp(13px,1vw,16px);color:#53637e}
+.legend span{gap:7px;white-space:nowrap}
+.legend i{width:22px;height:4px;border-radius:3px;background:#92a8ca}
+.legend span:nth-child(2) i{background:var(--blue)}
+.legend span:nth-child(3) i{background:linear-gradient(90deg,var(--red) 0 40%,transparent 40% 60%,var(--red) 60%)}
+.legend span:nth-child(4) i{background:var(--green)}
+.canvas{position:relative;isolation:isolate;flex:1 1 auto;min-height:115px;margin-inline:0;user-select:none;container-type:inline-size}
+#resources{margin-block:8px;min-height:150px}
+#conflicts{margin-top:9px;min-height:148px}
+.wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.line{stroke:var(--wire,#96abcd);stroke-width:5;stroke-linecap:round;transition:stroke .14s}
+.touch{pointer-events:stroke;stroke:transparent;stroke-width:46;cursor:pointer;stroke-linecap:butt}
+.line.selected{stroke-width:7}
+.line.blocked{stroke-dasharray:8 9;stroke-width:4.5}
+.line.done{stroke-width:4}
+.line.hover{stroke:#4480ed}
+.line.blocked.hover{stroke:#d52a39}
+.selected{--wire:var(--blue);--accent:#fff;--bg:var(--blue);--outline:var(--blue);--halo:#dbe8ff}
+.blocked{--wire:var(--red);--accent:#d93040;--bg:#fff1f3;--outline:#f38790;--halo:#ffe6eb}
+.done{--wire:#23ae8b;--accent:#09886a;--bg:#e4f9f2;--outline:#69cbb3;--halo:#d7f6ed}
+.station,.task,.vertex,.pair,.step-id{position:absolute;left:var(--x);top:var(--y);translate:-50% -50%}
+.station,.vertex{width:clamp(48px,7.7cqw,76px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font:bold clamp(21px,3.35cqw,32px)/1 Arial,sans-serif}
+.station{background:linear-gradient(155deg,#365681,#1e3458);color:white;border:3px solid #fff;box-shadow:0 0 0 1.65px #c8d6ea,0 5px 10px #28457922;pointer-events:none;transition:box-shadow .2s}
+.station.busy{background:linear-gradient(135deg,#548aff,#1a53e6);box-shadow:0 0 0 2px #4888ff,0 0 0 7px #e3eeff}
+.task{width:clamp(52px,7.45cqw,80px);height:clamp(40px,5.4cqw,56px);border-radius:12px;color:var(--accent,#235aca);background:var(--bg,#f0f5ff);border:2px solid var(--outline,#9bb6ea);box-shadow:0 3px 0 var(--halo,#dce7fb);font:700 clamp(20px,3cqw,29px)/1 Arial,sans-serif;gap:4px}
+.task::before,.vertex::before{content:'';position:absolute;inset:-8px -9px}
+.task.selected{box-shadow:0 0 0 5px var(--halo),0 5px 9px #1341a72b}
+.task>.ico{width:.78em;height:.78em;stroke-width:3}
+.task.selected,.task.done,.task.blocked{width:clamp(60px,9cqw,84px)}
+.step-id{top:calc(100% + 20px);font:600 clamp(12px,1.8cqw,16px)/1.4 -apple-system,"PingFang SC",sans-serif;color:#08795e;white-space:nowrap;pointer-events:none}
+.blocked,.done{cursor:help}
+.task.selected,.vertex.selected{cursor:pointer}
+@media(hover:hover){
+ .available:is(.task,.vertex):hover,.task.available.hover{color:var(--blue);border-color:var(--blue);background:#edf4ff;box-shadow:0 0 0 5px #e3edff;transform:scale(1.05)}
+ .selected:is(.task,.vertex):hover{background:#164fd7}
+ .blocked:is(.task,.vertex):hover{box-shadow:0 0 0 5px var(--halo)}
+}
+.message{min-height:54px;gap:10px;padding:12px 17px;border-radius:12px;background:#edf4ff;color:#315c9e;font-size:clamp(15px,1.13vw,18px);line-height:1.58}
+.message .ico{color:var(--blue);width:1.35em;height:1.35em}
+.message b{font-weight:680;color:#2454bb}
+.message .danger{color:#cf3347}
+.message.error{background:#fff1f2;color:#b72e3d}
+.message.error .ico{color:var(--red)}
+.message.success{background:#e7f9f2;color:#077958}
+.message.success .ico,.message.success b{color:#078768}
+.rel-title{gap:16px}
+.rel-title span,.small{font-size:clamp(14px,1.02vw,16px);color:var(--muted)}
+.small{gap:6px;min-height:32px}
+.small .ico{width:1.22em;height:1.22em}
+#reveal{margin:auto;color:#41659f;font-size:16px;gap:10px;padding:13px 25px;border-radius:10px;background:#f2f6fd}
+.vertex{width:clamp(47px,7.1cqw,68px);border:2.5px solid var(--outline,#5976a1);background:var(--bg,white);color:var(--accent,#28446e);font-size:clamp(20px,3.1cqw,29px);box-shadow:0 3px 7px #1b438714}
+.vertex.selected{box-shadow:0 0 0 5px #e3edff}
+.vertex.blocked{border-color:#ee5265}
+.vertex.done{border-color:#43bd9e}
+.link{stroke:#a4b4cc;stroke-width:3.5;stroke-linecap:round}
+.link.active{stroke:var(--red);stroke-width:4}
+.link.inactive{stroke:#d1dbea;stroke-dasharray:5 7;stroke-width:2.5}
+.pair{white-space:nowrap;font-size:clamp(13px,1.85cqw,17px);font-weight:500;line-height:1.4;color:#637692;padding:2px 4px;border-radius:6px;background:#ffffffc9}
+.pair.active{color:#d73346;font-weight:620}
+.pair:hover{color:#d43749;background:#fff1f3}
+.marker{position:absolute;right:-6%;top:-6%;background:var(--wire);display:grid;place-items:center;width:.92em;height:.92em;border-radius:50%;border:2px solid #fff;color:white}
+.marker .ico{width:80%;height:80%;stroke-width:3}
+.controls{display:flex;flex-direction:column;gap:var(--gap)}
+.controls .card{padding:calc(.9 * var(--u)) var(--u)}
+.current h2{font-size:clamp(22px,1.65vw,26px)}
+.current h2 .ico{width:1.04em;height:1.04em}
+#selection{gap:15px;min-height:clamp(79px,10.5vh,116px);font-size:clamp(15px,1.12vw,18px);color:#536683;flex-wrap:wrap}
+.draft{gap:9px}
+.hint{color:#7b8ca7;font-size:.94em}
+.draft button,.tag{height:35px;min-width:48px;padding:0 10px;gap:6px;justify-content:center;border-radius:8px;background:#e9f1ff;font:bold 18px/1 Arial;color:#245edd}
+.draft button:hover{background:#d8e7ff}
+.draft .ico{width:16px;height:16px;stroke-width:2.2}
+.actions{gap:12px}
+.primary,.secondary,#best{border-radius:12px;height:clamp(46px,5.75vh,57px);font-size:clamp(16px,1.22vw,19px);font-weight:600}
+.primary{color:white;flex:1;background:var(--blue);box-shadow:0 4px 10px #184cd91a}
+.primary:disabled{background:#88afff;box-shadow:none}
+.primary:enabled:hover{background:#164ddc;box-shadow:0 5px 13px #184cd929}
+.secondary{width:32%;color:#415775;border:1.5px solid #d5dfed}
+.secondary:disabled{color:#9aa9c0;background:#fafbfd;border-color:#e5ebf4}
+.secondary:enabled:hover{color:var(--blue);background:#f4f8ff}
+.history{flex:1;display:flex;flex-direction:column}
+#count{font-size:clamp(14px,1.06vw,17px);color:var(--muted)}
+#count b{color:var(--blue);font-size:1.15em;font-weight:650}
+#progress{display:flex;gap:6px;margin:18px 0 5px}
+#progress span{height:7px;flex:1;background:#e8eef7;border-radius:3px}
+#progress .filled{background:#17b68c}
+#log{flex:1;display:flex;align-items:center;justify-content:center;min-height:160px;padding:10px 0}
+#empty{display:flex;align-items:center;flex-direction:column;gap:12px;font-size:clamp(14px,1vw,16px);color:#7889a5;text-align:center}
+#steps{width:100%;list-style:none;padding:0}
+#steps:empty{display:none}
+#steps li{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:clamp(42px,5.9vh,70px);border-bottom:1px solid #eef1f7;color:#41536f;font-size:clamp(15px,1.12vw,18px);font-weight:550}
+#steps li:last-child{border-bottom:none}
+#steps .ico{color:var(--green);width:20px;height:20px}
+.tags{display:flex;gap:7px;flex:1;align-items:center;margin-left:4%}
+.tag{height:30px;min-width:36px;font-size:17px;background:#eef4ff;color:#285cd2}
+#best{width:100%;font-size:clamp(15px,1.12vw,18px);background:#eff5ff;color:#225ddc;gap:8px;height:clamp(43px,5.35vh,56px);margin-top:6px}
+#best .ico:last-child{position:absolute;right:16px;width:1.08em}
+#best:hover{background:#e3edfe}
+.complete #stage,.complete #stage .ico{color:#078969}
+.result{line-height:1.6;font-size:clamp(16px,1.16vw,19px);color:#354967}
+.result strong{font-size:1.36em;color:#088969;padding:0 2px}
+dialog{width:min(500px,92vw);padding:28px 30px 30px;border:0;box-shadow:0 20px 76px #182c5b35;border-radius:22px;color:var(--ink);max-height:90dvh}
+dialog::backdrop{background:#122b4e61;backdrop-filter:blur(4px)}
+dialog h2{font-size:22px}
+dialog h3{font-size:17px;margin:20px 0 6px}
+dialog p{color:#536785;font-size:16px;line-height:1.75}
+dialog strong{color:#225ad3}
+#close-dialog{width:32px;height:32px;color:#536481}
+.plan{margin:16px 0;padding:15px;border-radius:14px;background:#f3f7fd;display:flex;gap:8px;align-items:center;justify-content:space-around}
+.plan>div{display:flex;flex-direction:column;align-items:center;font-size:14px;color:#556783;gap:9px}
+.plan .tags{margin:0}
+.plan .tag{background:white;box-shadow:0 0 0 1px #d6e6fc}
+.plan .ico{color:#8499b8;width:1em}
+dialog .primary{width:100%;margin-top:22px}
+.rules{padding-left:1.3em;margin:16px 0 0;color:#536785;line-height:1.75}
+.rules li+li{margin-top:8px}
+.key{font-size:14px;margin-top:20px;padding:12px 14px;background:#f2f6fb;border-radius:10px;color:#536783}
+.shake{animation:shake .3s ease both}
+@keyframes shake{25%{transform:translateX(-4px)}65%{transform:translateX(4px)}}
+@media (min-width:1600px){
+ .wrap{width:min(90%,1640px)}
+ .board{min-height:clamp(660px,calc(94vh - var(--bar) - var(--hero)),900px)}
+ #selection{min-height:125px}
+ .message{min-height:62px}
+}
+@media(max-width:1150px){
+ .wrap{width:93%}
+ .workspace{grid-template-columns:minmax(0,1fr) 320px}
+ .intro p{font-size:15px}
+ .art{width:37%}
+ .legend{gap:12px}
+ .legend i{width:17px}
+ nav{gap:18px}
+ .controls .card{padding-inline:20px}
+}
+@media(min-width:901px) and (max-height:780px){
+ :root{--hero:clamp(112px,18.2vh,140px);--bar:60px;--u:20px;--gap:16px}
+ h1{font-size:clamp(25px,2.25vw,32px)}
+ .intro p{margin-top:7px;font-size:16px}
+ .workspace{padding-bottom:14px}
+ .board{min-height:clamp(460px,calc(97vh - var(--bar) - var(--hero)),555px)}
+ .message{min-height:46px;padding:9px 15px}
+ #resources{min-height:113px;margin-block:6px}
+ #conflicts{min-height:118px;margin-top:0}
+ #selection{min-height:64px}
+ .primary,.secondary,#best{height:43px}
+ #progress{margin-top:12px}
+ #log{min-height:127px;padding:4px 0}
+ #empty{gap:6px}
+ #empty svg{height:58px}
+ #steps li{min-height:37px}
+ .station,.vertex{max-width:58px}
+ .task{max-height:43px}
+}
+@media(max-width:900px){
+ :root{--hero:135px;--bar:64px;--gap:15px;--u:20px}
+ .brand{gap:8px;font-size:18px}
+ .tools{gap:12px;font-size:14px}
+ #fullscreen{height:33px;width:33px}
+ nav{margin-right:0;gap:10px}
+ nav button{gap:6px;font-size:15px;padding:0 4px}
+ .workspace{grid-template-columns:1fr}
+ .board{min-height:480px;grid-template-rows:1.14fr 1fr}
+ .controls{display:grid;grid-template-columns:1fr 1fr;align-items:start}
+ .intro>div{width:69%}
+ .intro p{font-size:15px;margin-top:8px}
+ h1{font-size:clamp(21px,2.72vw,26px)}
+ .art{width:31%}
+ #selection{min-height:77px}
+ .history{min-height:210px}
+ #progress{margin:12px 0 2px}
+ #empty svg{display:none}
+ #log{min-height:60px}
+ #steps li{min-height:37px}
+ .primary,.secondary,#best{height:43px}
+ #resources{min-height:132px}
+ #conflicts{min-height:125px}
+ .message{min-height:42px;padding:10px 12px}
+}
+@media(max-width:700px){
+ :root{--gap:12px;--u:16px;--hero:auto}
+ .wrap{width:94%}
+ .bar{display:grid;height:auto;grid-template-columns:auto auto;grid-template-rows:55px 44px}
+ .brand{font-size:17px}
+ .brand svg{height:31px;width:31px}
+ nav{grid-row:2;grid-column:1/-1;justify-content:space-around;padding-inline:4px}
+ nav button{padding-inline:4px;gap:6px;font-size:14px}
+ .tools{justify-self:end;font-size:13px}
+ #fullscreen{height:30px;width:30px}
+ .art{visibility:hidden;width:0;height:0}
+ .intro{padding:20px 4px 16px}
+ .intro>div{width:100%}
+ h1{font-size:clamp(17px,4.85vw,23px);line-height:1.5}
+ .intro p{font-size:14px;line-height:1.6;margin-top:6px}
+ .card{border-radius:16px}
+ .board{min-height:0;grid-template-rows:auto auto}
+ h2{font-size:17px;gap:6px}
+ .legend{gap:9px;font-size:12px}
+ .legend span{gap:4px}
+ .legend i{width:13px;height:3px}
+ .physical,.relation{padding-inline:14px}
+ .relation{padding-top:10px;padding-bottom:6px}
+ .canvas{flex:auto}
+ #resources{min-height:98px;margin:4px 0 7px}
+ .station,.vertex{width:clamp(33px,9.5cqw,50px);font-size:clamp(16px,4.8cqw,22px);border-width:2px}
+ .station.busy{box-shadow:0 0 0 1px #4888ff,0 0 0 4px #e3eeff}
+ .task,.task.selected,.task.blocked,.task.done{width:clamp(30px,9.7cqw,48px);height:clamp(30px,9.5cqw,40px);border-radius:8px;font-size:clamp(17px,4.8cqw,20px);border-width:1.5px}
+ .task.selected{box-shadow:0 0 0 3px var(--halo)}
+ .task>.ico{position:absolute;top:-7px;right:-6px;border-radius:100%;background:var(--wire);color:white;width:15px;height:15px;border:1px solid white}
+ .step-id{top:calc(100% + 15px);font-size:11px}
+ .line,.line.selected{stroke-width:4}
+ .line.blocked{stroke-width:3.5;stroke-dasharray:4 4}
+ .touch{stroke-width:44px}
+ .message{font-size:13px;padding:9px 10px;gap:7px;line-height:1.55;min-height:46px}
+ .rel-title{gap:9px}
+ .rel-title span,.small{font-size:12px}
+ .small{gap:4px}
+ #conflicts{min-height:100px;margin-top:0}
+ .link,.link.active{stroke-width:2.5}
+ .pair{font-size:12px;padding:2px}
+ .controls{display:flex;align-items:stretch}
+ .controls .card{padding:14px 16px}
+ .current h2{font-size:18px}
+ .current{display:grid;grid-template-columns:auto 1fr;column-gap:12px;row-gap:13px}
+ .current .headline{display:contents}
+ #reset{grid-row:1;grid-column:2;justify-self:end}
+ #selection{min-height:32px;grid-column:2;grid-row:1;justify-content:center;padding-right:44px;font-size:14px;gap:6px}
+ .actions{grid-column:1/-1}
+ .draft{gap:5px}
+ .draft button{height:29px;padding:0 5px;min-width:38px;font-size:16px;gap:4px}
+ .draft .ico{width:13px;height:13px}
+ .complete .current{display:flex;flex-direction:column;gap:4px}
+ .complete .current .headline{display:flex}
+ .complete #selection{padding:0;justify-content:flex-start;margin-bottom:6px}
+ .result{font-size:15px}
+ .history{min-height:185px}
+ .secondary,.primary{font-size:16px}
+ #show{min-height:32px}
+ #reveal{margin:26px auto}
+ dialog{padding:22px}
+}
+@media(max-width:440px){
+ .draft-title{display:none}
+ .legend{font-size:11.5px;gap:7px}
+ .pair{font-size:11px}
+ .station,.vertex{min-width:28px}
+ .tag{padding:0 6px;min-width:27px}
+ .plan{padding:12px 8px}
+}
+@media(max-width:365px){
+ .wrap{width:96%}
+ nav button{gap:4px;font-size:13px}
+ .card h2{font-size:15px}
+ .rel-title span{font-size:11px}
+ .legend i{width:10px}
+ .legend{gap:5px}
+ .task,.task.selected,.task.done,.task.blocked{width:26px;height:28px}
+ .station,.vertex{width:27px}
+ #selection{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* Keep hit targets separate on compact diagrams. */
+.station{pointer-events:auto}
+#resources .touch.selected{cursor:pointer}
+#resources .touch.done,#resources .touch.blocked{cursor:help}
+#conflicts .touch{stroke-width:24px;cursor:help}
+#conflicts .pair{cursor:help}
+@container (max-width:656px){
+ .task,.task.selected,.task.done,.task.blocked{width:clamp(36px,8.2cqw,51px);height:clamp(34px,7cqw,43px);font-size:clamp(17px,3.9cqw,22px)}
+ .task>.ico{position:absolute;top:-7px;right:-5px;background:var(--wire);border:1px solid white;border-radius:100%;color:white;width:16px;height:16px}
+ .station,.vertex{width:clamp(33px,8.3cqw,48px)}
+ .marker{right:-10%;top:-12%;width:17px;height:17px}
+ .station.busy{box-shadow:0 0 0 1px #4888ff,0 0 0 4px #e3eeff}
+ .task.selected{box-shadow:0 0 0 3px var(--halo)}
+ .line.blocked{stroke-dasharray:5 6;stroke-width:3.5}
+}
+@container (max-width:430px){
+ .station,.vertex{width:clamp(28px,9.8cqw,39px)}
+ .task,.task.selected,.task.done,.task.blocked{height:30px;width:36px;border-radius:8px}
+ .pair .long{display:none}
+ .pair{font-size:12px}
+ .marker{right:-13%;top:-16%;width:15px;height:15px}
+}
+@media (max-width:700px){
+ .intro h1{text-wrap:balance}
+ .intro h1 span{white-space:nowrap}
+ .message{min-height:50px}
+ #conflicts{min-height:108px}
+ .rel-title span{white-space:nowrap}
+ .vertex{box-shadow:0 2px 5px #1b438710}
+}
+@media(max-width:490px){
+ #resources{min-height:95px;margin:12px 0 4px}
+ #resources .touch{stroke-width:36px}
+ .physical{padding-top:13px}
+ .marker{font-size:15px}
+}
+@media(min-width:901px) and (max-width:1020px){
+ .intro>div{max-width:64%}
+ .intro p{font-size:14px}
+ .art{width:35%}
+ h1{font-size:24px}
+ .legend{gap:10px}
+ .legend span{gap:5px}
+ .message{font-size:14px;padding-inline:13px}
+}
+@media(min-width:901px) and (min-height:781px) {
+ .workspace{padding-bottom:clamp(14px,2.4vh,38px)}
+ .board{min-height:clamp(515px,calc(95vh - var(--bar) - var(--hero)),900px)}
+ #steps li{min-height:clamp(36px,4.5vh,62px)}
+ #log{padding-block:4px}
+ #selection{min-height:clamp(70px,10vh,120px)}
+}
+@media(min-width:901px) and (max-height:965px){
+ :root{--u:clamp(20px,min(2.1vw,3vh),28px)}
+ #steps li{min-height:clamp(35px,4.5vh,42px)}
+}
+@media(min-width:901px) and (max-height:850px){
+ :root{--u:20px;--gap:17px}
+ .workspace{padding-bottom:14px}
+ #selection{min-height:clamp(65px,8.5vh,76px)}
+}
+@media(min-width:901px) and (max-height:780px){
+ .board{min-height:clamp(466px,calc(97vh - var(--bar) - var(--hero)),550px)}
+ #selection{min-height:63px}
+ .message{min-height:46px}
+}
+
+
+/* 两种场景沿用相同的边、节点和点击区域。 */
+.board{grid-template-rows:1.52fr 1fr}
+#resources{margin-top:clamp(42px,5.8vh,72px);margin-bottom:3px;min-height:130px;--bot:clamp(76px,min(12cqw,10.5vh),120px)}
+#conflicts{min-height:120px;margin-top:4px}
+.station{width:clamp(36px,5.6cqw,58px);font-size:clamp(19px,2.9cqw,29px);border-width:2px}
+.humanoid,.station>.ico,.parcel{position:absolute;left:50%;translate:-50% 0;overflow:visible}
+.humanoid{bottom:calc(100% + 7px);height:var(--bot);width:auto;aspect-ratio:90/151}
+.humanoid.left{transform:scaleX(-1)}
+.station:not(.busy) .humanoid{transition:opacity .2s}
+#resources:has(.busy) .station:not(.busy) .humanoid{opacity:.65}
+.station.busy[data-role]:not([data-role=""])::after{content:attr(data-role);position:absolute;white-space:nowrap;top:calc(100% + 10px);font:600 clamp(13px,1.8cqw,17px)/1.3 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif;color:#1a56d6}
+.direction{position:absolute;top:50%;translate:0 -50%;right:calc(100% + 5px);width:clamp(11px,1.8cqw,18px);height:clamp(13px,2.1cqw,22px);clip-path:polygon(0 0,100% 50%,0 100%);background:var(--wire,#8fa6ca);pointer-events:none}
+.station.busy .direction{right:calc(100% + 9px)}
+.parcel{width:auto;aspect-ratio:79/71}
+.station>.ico{bottom:calc(100% + 10px);width:clamp(27px,5cqw,52px);height:auto;aspect-ratio:1;color:#486ea9;stroke-width:2.15}
+.station.busy>.ico{color:var(--blue)}
+@container(max-width:540px){
+ .pair .long{display:none}
+ .station.busy .direction{right:calc(100% + 5px)}
+ .direction{right:calc(100% + 2px);width:9px;height:12px}
+}
+@media (min-width:901px) and (max-height:780px){
+ #resources{min-height:112px;margin-top:42px;--bot:clamp(65px,min(12cqw,10vh),79px)}
+ #conflicts{min-height:105px;margin-top:0}
+ .relation{padding-block:11px 10px}
+ .station{max-width:46px}
+}
+@media(max-width:900px){
+ .board{grid-template-rows:1.5fr 1fr}
+ #resources{margin-top:42px;min-height:120px;--bot:73px}
+ #conflicts{min-height:120px}
+ .station{max-width:43px}
+ .station>.ico{width:35px}
+}
+@media(max-width:700px){
+ .board{grid-template-rows:auto auto}
+ .station{width:clamp(28px,7.9cqw,39px);font-size:clamp(15px,4.3cqw,20px)}
+ #resources{min-height:101px;margin-top:48px;--bot:clamp(48px,15cqw,69px)}
+ #conflicts{min-height:105px;margin-top:0}
+ .station>.ico{width:25px}
+ .rel-title{gap:8px}
+ .rel-title span{font-size:11.5px}
+ .station.busy[data-role]:not([data-role=""])::after{font-size:11px;top:calc(100% + 7px)}
+ .humanoid{bottom:calc(100% + 5px)}
+ .physical .message{min-height:58px}
+}
+@container(max-width:430px){
+ .station>.ico{width:20px;bottom:calc(100% + 5px)}
+ .task{margin-top:24px;width:31px}
+ .task.selected,.task.done,.task.blocked{width:31px}
+ .station.busy .direction{right:calc(100% + 4px)}
+ .direction{right:calc(100% + 3px);width:9px;height:11px}
+}
+@container(max-width:325px){
+ .pair{font-size:11px;padding-inline:0}
+ .station.busy[data-role]:not([data-role=""])::after{top:calc(100% + 14px);font-size:10px}
+ .step-id{font-size:10px}
+}
+@media(max-width:365px){
+ .rel-title span{font-size:10.5px}
+ .rel-title{gap:6px}
+}
+
+/* 一对机器人转向对方，货箱落在伸出的手之间。 */
+#resources{--inset:calc(11cqw - .612 * var(--bot))}
+.busy .humanoid.right{translate:calc(-50% + var(--inset)) 0}
+.busy .humanoid.left{translate:calc(-50% - var(--inset)) 0}
+.parcel{height:calc(.45 * var(--bot));bottom:calc(50% + .45 * var(--bot) + 5px + clamp(18px,2.8cqw,29px))}
+@media(max-width:700px){
+ .parcel{bottom:calc(50% + .45 * var(--bot) + 4px + clamp(14px,3.95cqw,19.5px))}
+}
+@media(max-width:490px){
+ #resources{margin:26px 0 4px;min-height:134px}
+}
+@container(max-width:430px){
+ .task .parcel{bottom:calc(50% + .45 * var(--bot) + 28px + clamp(14px,3.95cqw,19.5px))}
+ .step-id{top:calc(100% + 12px)}
+ .station.busy[data-role]:not([data-role=""])::after{top:calc(100% + 4px)}
+}
+
+</style>
+</head>
+<body data-scene="warehouse">
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden">
+<defs>
+ <symbol id="i-box-icon" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7l9-5Zm0 20V12m9-5-9 5-9-5m4.5-2.5 9 5V13"/></symbol>
+ <symbol id="i-wireless" viewBox="0 0 24 24"><path d="M2 8.5Q12 0 22 8.5M5.5 12.4Q12 6.7 18.5 12.4M9 16q3-2.6 6 0"/><circle cx="12" cy="19.5" r=".95" fill="currentColor"/></symbol>
+ <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9.3 9a2.75 2.75 0 1 1 4.3 2.6c-1 .7-1.6 1.1-1.6 2.2M12 17h.01"/></symbol>
+ <symbol id="i-expand" viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></symbol>
+ <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5m-6 0v-5H4"/></symbol>
+ <symbol id="i-graph" viewBox="0 0 24 24"><path d="M7 8.5h10M7 16.2h10M5 10v4m14-4v4"/><rect x="2" y="5" width="6" height="6" rx="1.45"/><rect x="16" y="5" width="6" height="6" rx="1.45"/><rect x="2" y="13.5" width="6" height="6" rx="1.45"/><rect x="16" y="13.5" width="6" height="6" rx="1.45"/></symbol>
+ <symbol id="i-route" viewBox="0 0 24 24"><rect x="2.5" y="9.5" width="5" height="5" rx="1.4"/><rect x="16.5" y="3" width="5" height="5" rx="1.4"/><rect x="16.5" y="16" width="5" height="5" rx="1.4"/><path d="M7.5 12h2.2q2.4 0 2.4-2.5V8q0-2.5 2.5-2.5h1.9M9.6 12q2.5 0 2.5 2.5V16q0 2.5 2.5 2.5h1.9"/></symbol>
+ <symbol id="i-network" viewBox="0 0 24 24"><circle cx="12" cy="5" r="3"/><circle cx="4.7" cy="18" r="3"/><circle cx="19.3" cy="18" r="3"/><path d="M6.3 15.4 10.4 7.6M13.6 7.6l4.1 7.8M8 18h8"/></symbol>
+ <symbol id="i-cursor" viewBox="0 0 24 24"><path d="M9 9l12 4.3-5 2.1 4.6 4.5-1.7 1.7-4.6-4.7-2.1 4.2zM4 4l2 2m4-4v3m-8 5h3m8-4 2-2M6 13l-2 2"/></symbol>
+ <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 6.3V12l4 2.6"/></symbol>
+ <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3 4v6h6M3 10a9 9 0 1 1 1.5 7"/></symbol>
+ <symbol id="i-undo" viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h11q7 0 7 6v3"/></symbol>
+ <symbol id="i-check" viewBox="0 0 24 24"><path d="m4.5 12.5 5 5L20 6.9" stroke-width="2.5"/></symbol>
+ <symbol id="i-history" viewBox="0 0 24 24"><rect x="4" y="4.5" width="16" height="17" rx="2.5"/><rect x="9" y="2.3" width="6" height="4" rx="1.2" fill="white"/><path d="M8.5 11.5h7m-7 4.5h5"/></symbol>
+ <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+ <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9 17q0-2-1.4-3.5a6.5 6.5 0 1 1 8.8 0Q15 15 15 17zM10 21h4M12 17v-6m-2-1.5 2 2 2-2"/></symbol>
+ <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+ <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12S5 5 12 5s10 7 10 7-3 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-hidden" viewBox="0 0 24 24"><path d="M3 3l18 18M9 5.5Q17 4 22 12q-.7 1.8-3.5 4.4M6 7q-2.6 2-4 5 5 9 15 6M10 10a3 3 0 0 0 4 4"/></symbol>
+ <symbol id="i-ok" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="m7.7 12 3.1 3.2 5.7-6.4"/></symbol>
+ <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.5"/><path d="M12 7v6m0 3.7v.1"/></symbol>
+ <symbol id="i-play" viewBox="0 0 24 24"><path d="M5 4v16l15-8z" fill="currentColor"/></symbol>
+ <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M6 3h12v6c0 4-3 7-6 7s-6-3-6-7zM6 5H2v2q0 5 5 5M18 5h4v2q0 5-5 5M12 16v5m-4 0h8"/></symbol>
+</defs></svg>
+<header>
+ <div class="wrap bar">
+  <div class="brand">
+   <svg viewBox="0 0 44 44" width="43" height="43" aria-hidden="true">
+    <rect x="1" y="1" width="42" height="42" rx="13" fill="#2864f6"/>
+    <path d="M22 11v5M8 22v5m28-5v5" stroke="white" stroke-width="2.4" stroke-linecap="round"/>
+    <circle cx="22" cy="10.7" r="2.3" fill="white"/>
+    <rect x="10" y="15" width="24" height="18" rx="6.5" fill="white"/>
+    <rect x="13" y="18.2" width="18" height="10.5" rx="4.8" fill="#2156cd"/>
+    <path d="M18 22.4v2.4m8-2.4v2.4" stroke="white" stroke-width="2.7" stroke-linecap="round"/>
+   </svg>
+   网络调度
+  </div>
+  <nav aria-label="调度场景">
+   <button data-page="warehouse" aria-pressed="true"><svg class="ico"><use href="#i-box-icon"/></svg>仓库搬运</button>
+   <button data-page="wireless" aria-pressed="false"><svg class="ico"><use href="#i-wireless"/></svg>无线传输</button>
+  </nav>
+  <div class="tools">
+   <button id="rules"><svg class="ico"><use href="#i-help"/></svg>规则说明</button>
+   <button id="fullscreen" aria-label="全屏显示" title="全屏显示"><svg class="ico"><use href="#i-expand"/></svg></button>
+  </div>
+ </div>
+</header>
+<main class="wrap">
+ <section class="intro" aria-labelledby="question">
+  <div><h1 id="question"></h1><p id="rule"></p></div>
+  <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 460 169" class="art" aria-hidden="true">
+ <defs>
+  <linearGradient id="sky" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#dfebff"/><stop offset="1" stop-color="#edf5ff" stop-opacity=".2"/></linearGradient>
+  <linearGradient id="body" x1="0" y1="0" x2=".1" y2="1"><stop stop-color="#4a98ff"/><stop offset="1" stop-color="#2160ed"/></linearGradient>
+  <linearGradient id="side" x1="0" x2=".3" y1="0" y2="1"><stop stop-color="#2667e6"/><stop offset="1" stop-color="#1639af"/></linearGradient>
+  <linearGradient id="front" x1=".08" y1="0" x2="1" y2=".65"><stop stop-color="#284779"/><stop offset="1" stop-color="#0f2242"/></linearGradient>
+  <linearGradient id="tape" x1="0" x2="1" y1="0" y2=".1"><stop stop-color="#ffdeb0"/><stop offset="1" stop-color="#ffbc71"/></linearGradient>
+  <linearGradient id="rack" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#d5e5fc"/><stop offset="1" stop-color="#a0c1f5"/></linearGradient>
+  <g id="box" stroke-linejoin="round">
+   <path d="M0 0 32 -15 75 -7 43 9Z" fill="#ffdb9f"/>
+   <path d="M43 9 75 -7V36L43 52Z" fill="#e58d40"/>
+   <path d="M0 0 43 9V52L0 43Z" fill="url(#tape)"/>
+   <path d="M16 3 48 -12 59 -10 27 6V20L16 18Z" fill="#fff1d6"/>
+   <path d="M51 15 67 7V18L51 26Z" fill="#fff4e6"/>
+   <path d="M54 17 63 12M54 20 60 17" fill="none" stroke="#c08045" stroke-width="1.5"/>
+   <path d="M7 33V27M12 34V28M5 29 7 26 9 30M10 30 12 27 14 31M4 36 15 38" fill="none" stroke="#ac642b" stroke-linejoin="round" stroke-width="1.4"/>
+   <path d="m0 0 43 9 32-16M43 9V52" fill="none" stroke="#ffecce" stroke-width="1.15"/>
+  </g>
+  <g id="paleBox">
+   <path d="M0 0 13 -7 40 -4 27 4Z" fill="#e0edff"/>
+   <path d="M0 0 27 4V28L0 24Z" fill="#c2dafe"/>
+   <path d="M27 4 40 -4V20L27 28Z" fill="#a4c5f6"/>
+   <path d="M10 1.4 23 -6 30 -5 17 2.5V11L10 10Z" fill="#f4f8ff"/>
+  </g>
+  <g id="shelf">
+   <path d="M0 0 19 -10 111 -1V88L92 100 0 90Z" fill="#e3eeff"/>
+   <path d="M19 -10V81L111 90V-1Z" fill="#cfdefa"/>
+   <path d="m0 48 19-10 92 9-19 11zM0 88l19-10 92 10-19 11z" fill="#abc9f6"/>
+   <g fill="none" stroke="#a5c5f3" stroke-width="4"><path d="M19 -10V82M111 -1V90"/></g>
+   <use xlink:href="#paleBox" transform="translate(9,20) scale(.92)"/>
+   <use xlink:href="#paleBox" transform="translate(37,23) scale(.92)"/>
+   <use xlink:href="#box" transform="translate(67,27) scale(.49)"/>
+   <use xlink:href="#box" transform="translate(8,62) scale(.5)"/>
+   <use xlink:href="#paleBox" transform="translate(34,61) scale(1)"/>
+   <use xlink:href="#paleBox" transform="translate(64,64) scale(1)"/>
+   <path d="M0 0 19 -10 111 -1 92 10Z" fill="#e9f3ff"/>
+   <path d="M0 0 92 10 111 -1M0 48 92 58 111 47M0 89 92 99 111 88" fill="none" stroke="#89ade6" stroke-linejoin="round" stroke-width="5"/>
+   <path d="M0 0V96M92 10V106" stroke="#8cafeb" stroke-width="5"/>
+  </g>
+  <linearGradient id="shell" x1=".2" x2=".77" y1="0" y2="1">
+   <stop stop-color="#fff"/><stop offset=".42" stop-color="#f8fbff"/><stop offset=".79" stop-color="#d2e5ff"/><stop offset="1" stop-color="#a7c5f3"/>
+  </linearGradient>
+  <linearGradient id="helmet" x1=".15" x2=".8" y1=".05" y2="1">
+   <stop stop-color="#ffffff"/><stop offset=".62" stop-color="#e9f3ff"/><stop offset="1" stop-color="#b2d0f9"/>
+  </linearGradient>
+  <linearGradient id="jointBlue" x1=".05" x2=".9" y1="0" y2=".95">
+   <stop stop-color="#73c1ff"/><stop offset=".32" stop-color="#408bff"/><stop offset="1" stop-color="#174dc3"/>
+  </linearGradient>
+  <g id="leg">
+   <path d="M0 95V132" stroke="#213f73" stroke-width="13" stroke-linecap="round"/>
+   <rect x="-9" y="94" rx="6" width="18" height="19" fill="url(#shell)" stroke="#7e9fd6" stroke-width="1.5"/>
+   <circle cx="0" cy="116" r="6" fill="#27488a"/>
+   <path d="M-9 122Q-8 117 0 118Q8 117 9 121L10 133H-10Z" fill="url(#shell)" stroke="#739edf" stroke-width="1.5"/>
+   <path d="M-11 136Q-11 130-5 130H9Q15 130 17 139L16 144Q4 148-11 145Z" fill="url(#jointBlue)" stroke="#204fa9" stroke-width="1.4"/>
+   <path d="M-10 142Q2 144 16 141V145Q2 149-10 146Z" fill="#19396d"/>
+   <path d="M5 134L11 134" stroke="#bce7ff" stroke-linecap="round" stroke-width="2"/>
+  </g>
+  <g id="robotBody">
+   <ellipse cy="146" rx="39" ry="4" fill="#739cdc" opacity=".3"/>
+   <use xlink:href="#leg" transform="translate(13,-2) rotate(-4 0 96)"/>
+   <use xlink:href="#leg" transform="translate(-12,0) rotate(5 0 96)"/>
+   <rect x="-18" y="84" rx="9" width="36" height="19" fill="#1b3d76"/>
+   <rect x="-11" y="45" width="22" height="23" rx="5" fill="#193765"/>
+   <path d="M-23 66Q-23 58-14 57H17Q25 58 24 67L19 89Q16 97 2 97Q-15 97-18 89Z" fill="url(#shell)" stroke="#79a2e3" stroke-width="1.6"/>
+   <path d="M-18 86Q-3 91 20 86L19 92Q1 100-17 92Z" fill="url(#jointBlue)"/>
+   <circle cx="7" cy="74" r="9" fill="#bcd9ff"/>
+   <circle cx="7" cy="74" r="6.8" fill="url(#jointBlue)"/>
+   <circle cx="7" cy="74" r="3.1" fill="#bff8ff"/>
+  </g>
+  <g id="idleArm" stroke-linejoin="round">
+   <path d="M22 68 30 82 32 100" fill="none" stroke="#1e406f" stroke-width="12" stroke-linecap="round"/>
+   <path d="M26 96Q22 106 31 110Q35 111 37 106L39 100Z" fill="#254570"/>
+   <rect x="23" y="83" width="18" height="19" rx="7" transform="rotate(-6 32 92)" fill="url(#shell)" stroke="#83a7df" stroke-width="1.5"/>
+   <path d="M28 98 36 97" stroke="#347af1" stroke-width="2.6" stroke-linecap="round"/>
+   <rect x="16" y="60" width="17" height="21" rx="8.5" transform="rotate(-26 24 70)" fill="url(#jointBlue)" stroke="#1b59bc" stroke-width="1.5"/>
+  </g>
+  <g id="liftArm" stroke-linejoin="round" stroke-linecap="round">
+   <path d="M-12 68 14 87 49 81" stroke="#163668" stroke-width="13" fill="none"/>
+   <path d="M42 81Q52 73 57 74L62 78 66 76Q70 74 71 79Q70 87 54 89L44 90Z" fill="#214275"/>
+   <path d="M58 82 67 80" stroke="#6589ba" stroke-width="2"/>
+   <path d="M19 81Q22 76 29 76L44 73Q51 73 52 81Q54 90 47 91L27 96Q21 97 19 90Z" fill="url(#shell)" stroke="#759cd6" stroke-width="1.6"/>
+   <path d="m44 77 2 11" stroke="#2765ed" stroke-width="3"/>
+   <path d="M-18 74-9 63 11 76Q18 82 11 89Q8 93 3 90Z" fill="url(#shell)" stroke="#79a2dd" stroke-width="1.5"/>
+   <circle cx="-13" cy="69" r="12.2" fill="url(#jointBlue)" stroke="#1951ad" stroke-width="1.4"/>
+   <circle cx="-13" cy="69" r="5.3" fill="#d9edff"/>
+  </g>
+  <g id="robotHead">
+   <rect x="25" y="21" width="12" height="23" rx="6" fill="#1f5ac8"/>
+   <path d="M-32 24Q-31 3-5 3H8Q33 3 34 25V36Q34 53 12 55H-8Q-31 54-32 36Z" fill="url(#helmet)" stroke="#729ddd" stroke-width="1.7"/>
+   <path d="M-19 14Q-13 8 1 8H9" stroke="#fff" stroke-width="3.3" fill="none" stroke-linecap="round"/>
+   <rect x="-22" y="15" width="54" height="34" rx="15" fill="url(#front)" stroke="#97b8ea" stroke-width="1.3"/>
+   <path d="M-16 27Q-14 19-6 19H16" stroke="#416295" stroke-width="2.7" stroke-linecap="round" fill="none"/>
+   <path d="M-4 28V34M19 28V34" stroke="#6ef4ff" stroke-width="5.4" stroke-linecap="round"/>
+   <path d="M4 38Q8 42 12 38" stroke="#9ffbfc" stroke-width="2" stroke-linecap="round" fill="none"/>
+   <rect x="-37" y="20" width="14" height="25" rx="7" fill="url(#jointBlue)" stroke="#2159af" stroke-width="1.4"/>
+   <path d="M-32 27V36" stroke="#9ee7ff" stroke-width="3.4" stroke-linecap="round"/>
+  </g>
+  <g id="stand">
+   <use xlink:href="#idleArm"/>
+   <use xlink:href="#robotBody"/>
+   <use xlink:href="#idleArm" transform="scale(-1 1)"/>
+   <use xlink:href="#robotHead"/>
+  </g>
+  <g id="handoff">
+   <use xlink:href="#liftArm" transform="translate(29 4) scale(.62 .84)"/>
+   <use xlink:href="#robotBody"/>
+   <use xlink:href="#liftArm"/>
+   <use xlink:href="#robotHead" transform="rotate(6 0 50) translate(4 0)"/>
+  </g>
+  <g id="cone"><path d="M-17 0 3 -5 18 0V4L0 10 -17 5Z" fill="#e07430"/><path d="M-17 0 3 -6 18 0 0 6Z" fill="#ffb259"/><path d="M-11 0-2-31Q0-33 2-31L11 0Q1 6-11 0Z" fill="#ff8939"/><path d="M-8-10Q0-7 8-10L5-19Q0-17-5-19Z" fill="#fff"/></g>
+ </defs>
+ <path d="M51 127Q74 78 137 78Q180 11 259 43Q313 7 345 51Q412 40 438 126Z" fill="url(#sky)"/>
+ <path d="M2 129 137 93 298 83 457 115 320 154 176 154Z" fill="#e2edff" opacity=".65"/>
+ <g stroke="#fff" opacity=".96" stroke-width="1.3" fill="none">
+  <path d="M28 121 226 155M88 105 357 150M168 91 403 131M249 86 448 118M87 143 266 86M165 154 353 94M253 155 424 109"/>
+ </g>
+ <g class="warehouse-art">
+  <use xlink:href="#shelf" transform="translate(337,38)scale(.84 .8)" opacity=".81"/>
+  <use xlink:href="#shelf" transform="translate(119,38)scale(-.84 .8)" opacity=".74"/>
+  <path d="m49 135 56-15 46 12M290 137l44 9 58-16" fill="none" stroke="#91b8fb" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="10 8"/>
+  <use xlink:href="#box" transform="translate(363 109)scale(.52)"/>
+  <use xlink:href="#cone" transform="translate(60 125)scale(.78)"/>
+  <use xlink:href="#handoff" transform="translate(150 9)"/>
+  <use xlink:href="#handoff" transform="translate(308 9)scale(-1 1)"/>
+  <use xlink:href="#box" transform="translate(199 49)scale(.81)"/>
+  <g stroke="#397fff" stroke-width="3.8" stroke-linecap="round" fill="none" stroke-linejoin="round"><path d="M213 22H243L235 14M243 22 235 30"/></g>
+ </g>
+ <g class="wireless-art">
+  <defs>
+   <linearGradient id="ap-top" x1="0" x2=".9" y1="0" y2=".7"><stop stop-color="#fff"/><stop offset="1" stop-color="#c0ddff"/></linearGradient>
+   <g id="access-point">
+    <ellipse cy="21" rx="61" ry="11" fill="#749bdb" opacity=".25"/>
+    <path d="M-56 -6 1 -27 57 -13V7L8 28-54 16Z" fill="#142e67"/>
+    <path d="M-61 -12V7Q-61 13-53 15L0 26Q9 28 15 25L56 8Q62 5 62-2V-21Z" fill="url(#side)"/>
+    <path d="M-61 -11Q-61 -14-55 -13L4 0Q10 1 10 6V25Q8 28 1 26L-54 15Q-61 12-61 5Z" fill="url(#body)"/>
+    <path d="M-61 -12Q-61 -17-54 -20L-10 -37Q-5 -39 2 -38L55 -27Q66 -25 60 -19L16 1Q11 4 4 3L-54 -9Q-61 -10-61 -12Z" fill="url(#ap-top)" stroke="#8ebdfd" stroke-width="1.6"/>
+    <path d="M-59 -11V-6L7 8Q12 9 18 6L61 -13V-20L14 1Q9 3 4 2Z" fill="#91bcfe"/>
+    <path d="M-47 -12V-58M46 -23V-68" stroke="#213e7a" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-48 -22V-58M45 -32V-68" stroke="#427dd4" stroke-width="2.6" stroke-linecap="round"/>
+    <path d="M-53 2L-7 12" stroke="#19428f" stroke-width="7" stroke-linecap="round"/>
+    <path d="M-50 2.6L-20 9.3" stroke="#6dfff5" stroke-width="3.5" stroke-dasharray="3 4"/>
+    <circle cx="-8" cy="12" r="1.9" fill="#ffd178"/>
+    <path d="M21 12 51-1" stroke="#8bc9ff" stroke-width="5" stroke-dasharray="2 4"/>
+    <ellipse cy="-17" rx="17" ry="5.6" fill="#669ef0" opacity=".25"/>
+    <g fill="none" stroke="#2867f1" stroke-width="6.6" stroke-linecap="round">
+     <path d="M-31 -64Q0 -91 31 -64M-20 -52Q0 -70 20 -52M-9 -40Q0 -48 9 -40"/>
+    </g>
+    <circle cy="-28" r="4.5" fill="#2255cc"/>
+   </g>
+  </defs>
+  <path d="M42 118 116 85 230 126 344 85 418 118" fill="none" stroke="#7daafd" stroke-linecap="round" stroke-width="3" stroke-dasharray="6 7"/>
+  <g opacity=".86">
+   <use xlink:href="#access-point" transform="translate(40 117)scale(.46)"/>
+   <use xlink:href="#access-point" transform="translate(420 117)scale(-.46 .46)"/>
+   <use xlink:href="#access-point" transform="translate(118 83)scale(.64)"/>
+   <use xlink:href="#access-point" transform="translate(342 83)scale(-.64 .64)"/>
+  </g>
+  <use xlink:href="#access-point" transform="translate(230 112)scale(1.24)"/>
+ </g>
+</svg>
+
+ </section>
+ <div class="workspace">
+  <section class="board card" aria-label="调度网络">
+   <div class="physical">
+    <div class="headline">
+     <h2><svg class="ico"><use href="#i-route"/></svg><span id="graph-name">交接图</span></h2>
+     <div class="legend">
+      <span><i></i>可选</span><span><i></i>已选</span><span><i></i>冲突</span><span><i></i>已完成</span>
+     </div>
+    </div>
+    <div class="canvas" id="resources" role="group" aria-label="点击任务边选择或取消"></div>
+    <div class="message" role="status" id="message" aria-live="polite"></div>
+   </div>
+   <div class="relation">
+    <div class="headline">
+     <div class="rel-title"><h2><svg class="ico"><use href="#i-network"/></svg>冲突图</h2><span id="detail">相连的任务不能同时执行</span></div>
+     <button class="small" id="show" aria-expanded="true" aria-controls="conflicts"></button>
+    </div>
+    <div class="canvas" id="conflicts" role="group" aria-label="冲突图，点击任务点也可选择"></div>
+    <button id="reveal" hidden>显示冲突图</button>
+   </div>
+  </section>
+  <aside class="controls">
+   <section class="card current">
+    <div class="headline">
+     <h2 id="stage" aria-live="polite"></h2>
+     <button class="small" id="reset" title="重新开始当前场景"><svg class="ico"><use href="#i-reset"/></svg>重置</button>
+    </div>
+    <div id="selection"></div>
+    <div class="actions">
+     <button id="undo" class="secondary" disabled title="撤销上一步，重新选择"><svg class="ico"><use href="#i-undo"/></svg>撤销</button>
+     <button id="advance" class="primary" disabled></button>
+    </div>
+   </section>
+   <section class="card history">
+    <div class="headline">
+     <h2><svg class="ico"><use href="#i-history"/></svg>调度记录</h2>
+     <div id="count"></div>
+    </div>
+    <div id="progress"></div>
+    <section id="log" aria-label="已确认的步骤">
+     <div id="empty">
+      <svg width="89" height="70" viewBox="0 0 98 82" fill="none" aria-hidden="true">
+       <ellipse cx="48" cy="73" rx="37" ry="5" fill="#eef3fd"/>
+       <path d="M12 37h8m-4-4v8m67-19h9m-4.5-4.5v9M74 7h4M76 5v4" stroke="#c2d5f7" stroke-width="2.5" stroke-linecap="round"/>
+       <rect x="29" y="10" width="46" height="59" rx="7" transform="rotate(10 52 40)" fill="#d8e6fe"/>
+       <rect x="24" y="12" width="46" height="58" rx="7" fill="#edf4ff" stroke="#b9cff6" stroke-width="2"/>
+       <rect x="37" y="7" width="20" height="10" rx="3" fill="#c5d9fd"/>
+       <path d="M44 30h16M44 42h12m-12 12h12M33 30h3M33 42h3m-3 12h3" stroke="#aec8f6" stroke-width="3.9" stroke-linecap="round"/>
+       <circle cx="70" cy="59" r="13.5" fill="#fff" stroke="#9bbbf5" stroke-width="3"/>
+       <path d="M70 52v7l4 2" stroke="#9bbbf5" stroke-width="2.6" stroke-linecap="round"/>
+      </svg>
+      <span>确认本步后，记录会显示在这里</span>
+     </div>
+     <ol id="steps"></ol>
+    </section>
+    <button id="best"><svg class="ico"><use href="#i-bulb"/></svg>查看最优方案<svg class="ico"><use href="#i-next"/></svg></button>
+   </section>
+  </aside>
+ </div>
+</main>
+<dialog id="modal" aria-labelledby="m-title">
+ <div class="headline"><h2 id="m-title"></h2><button aria-label="关闭" id="close-dialog"><svg class="ico"><use href="#i-close"/></svg></button></div>
+ <div id="m-body"></div>
+</dialog>
+<noscript>请在浏览器中启用 JavaScript 后使用网络调度。</noscript>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const icon=name=>'<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
+const join=keys=>keys.join('、');
+// 两个场景共用同一条链。每条边只需执行一次。
+const chain={
+ nodes:[[6,50],[28,50],[50,50],[72,50],[94,50]],
+ edges:{A:[1,2],B:[2,3],C:[3,4],D:[4,5]},
+ layout:{A:[17,43],B:[39,43],C:[61,43],D:[83,43]}
+};
+const cases={
+ warehouse:{
+  title:'五台机器人传递四箱货，最快要几分钟？',
+  rule:'每箱货只向右传一次，用时 <b>1 分钟</b>。同一台机器人不能同时接货和递货。',
+  ...chain, resource:'机器人',
+  proof:'2 号从 1 号接货时，不能同时把另一箱货递给 3 号，所以 A 和 B 至少需要两分钟。第一分钟选 A、C，第二分钟选 B、D，两分钟就能完成全部交接。',
+  extra:'1 至 4 号机器人各有一箱货要递给右边的机器人。四项任务从第一分钟起都能执行，每台机器人每分钟最多参与一次交接。'
+ },
+ wireless:{
+  title:'四条链路传完数据，最少要几个时隙？',
+  rule:'每条链路传输一次，占用 <b>1 个时隙</b>。同一时隙内，每个接入点最多参与一次传输。',
+  ...chain, resource:'接入点',
+  proof:'A 和 B 共用 2 号接入点，至少需要两个时隙。先让 A、C 同时传输，再让 B、D 同时传输，两个时隙就够了。',
+  extra:'5 个 Wi-Fi 接入点按顺序相连，4 条链路各有一份独立的数据要传。所有链路都已就绪，只考虑共用接入点引起的冲突。'
+ }
+};
+const sessions={};
+let scene, cfg, keys, state, pairs, best;
+const label=n=>scene==='wireless'?'时隙 '+n:'第 '+n+' 分钟';
+const duration=n=>n+(scene==='wireless'?' 个时隙':' 分钟');
+const roundName=()=>scene==='wireless'?'同一时隙':'同一分钟';
+function reason(x,y){
+ if(x===y) return '';
+ const n=cfg.edges[x].find(z=>cfg.edges[y].includes(z));
+ if(n) return '共用 '+n+' 号'+cfg.resource;
+ return '';
+}
+function conflictsWith(k){return state.pending.filter(x=>reason(k,x))}
+function previous(k){return state.log.findIndex(row=>row.includes(k))+1}
+function statusOf(k){
+ return previous(k)?'done':state.pending.includes(k)?'selected':conflictsWith(k).length?'blocked':'available';
+}
+const descriptions={selected:'本步已选，再次点击可取消',available:'可选',blocked:'与本步选择冲突',done:'已完成'};
+function isFinished(){return state.log.flat().length===keys.length}
+function handoffReason(chosen,blocked){
+ const [sender,receiver]=cfg.edges[chosen];
+ if(cfg.edges[blocked][0]===receiver) return receiver+' 号正在接 '+sender+' 号递来的货，不能同时向 '+(receiver+1)+' 号递货';
+ return sender+' 号正在向 '+receiver+' 号递货，不能同时接 '+(sender-1)+' 号递来的货';
+}
+function explain(k){
+ const list=conflictsWith(k);
+ if(scene==='warehouse'){
+  if(list.length===1)return handoffReason(list[0],k)+'。'+k+' 与 '+list[0]+' 冲突。';
+  const [from,to]=cfg.edges[k];
+  return from+' 号正在接货，'+to+' 号正在递货。'+k+' 与 '+list.join(' 和 ')+' 都冲突。';
+ }
+ return list.map(x=>k+' 和 '+x+' '+reason(k,x)).join('，')+'，不能在'+roundName()+'执行。';
+}
+// 对剩余任务的所有非空子集做精确搜索。子集内必须两两兼容。
+function optimum(remaining){
+ if(!remaining.length) return [];
+ let answer=null;
+ for(let mask=1;mask<(1<<remaining.length);mask++){
+  const group=remaining.filter((_,i)=>mask&(1<<i));
+  if(group.some((k,i)=>group.slice(i+1).some(x=>reason(k,x)))) continue;
+  const trial=[group,...optimum(remaining.filter(x=>!group.includes(x)))];
+  if(!answer || trial.length<answer.length || (trial.length===answer.length && group.length>answer[0].length))answer=trial;
+ }
+ return answer;
+}
+function setScenario(id){
+ scene=id;cfg=cases[id];keys=Object.keys(cfg.edges);
+ state=sessions[id]??={pending:[],log:[],shown:true};
+ pairs=keys.flatMap((x,i)=>keys.slice(i+1).filter(y=>reason(x,y)).map(y=>[x,y]));
+ best=optimum(keys);
+ document.body.dataset.scene=id;
+ $$('[data-page]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.page===id)));
+ const [setting,question]=cfg.title.split('，');
+ const premise=document.createElement('span');
+ premise.textContent=setting+'，';
+ $('#question').replaceChildren(premise,document.createElement('wbr'),question);
+ $('#rule').innerHTML=cfg.rule;
+ $('#graph-name').textContent=scene==='wireless'?'无线网络':'交接图';
+ $('.physical h2 use').setAttribute('href',scene==='wireless'?'#i-wireless':'#i-route');
+ $('#detail').textContent=scene==='wireless'?'相连的链路不能同时传输':'共用机器人的任务不能同时执行';
+ draw();
+}
+const pos=([x,y])=>'style="--x:'+x+'%;--y:'+y+'%"';
+function segment([x,y],[a,b],classes,attr=''){
+ return '<line class="'+classes+'" x1="'+x+'%" y1="'+y+'%" x2="'+a+'%" y2="'+b+'%" '+attr+'/>';
+}
+const layer=items=>'<svg class="wires" aria-hidden="true">'+items.join('')+'</svg>';
+const mid=([x,y],[a,b])=>[(x+a)/2,(y+b)/2];
+function common(k){
+ const s=statusOf(k);
+ const [from,to]=cfg.edges[k];
+ const action=scene==='wireless'?'链路 '+k+'，接入点 '+from+' 和 '+to:'任务 '+k+'，'+from+' 号递给 '+to+' 号';
+ const description=action+'，'+(s==='blocked'?explain(k):s==='done'?label(previous(k))+'已完成':descriptions[s]);
+ return 'data-key="'+k+'" aria-pressed="'+(s==='selected')+'" aria-label="'+description+'" title="'+description+'"';
+}
+function resourceGraph(){
+ const edges=[],hits=[],buttons=[];
+ keys.forEach(k=>{
+  const s=statusOf(k), [a,b]=cfg.edges[k].map(n=>cfg.nodes[n-1]);
+  edges.push(segment(a,b,'line '+s,'data-line="'+k+'"'));
+  hits.push(segment(a,b,'touch '+s,'data-key="'+k+'"'));
+  const mark=s==='available'?'':icon(s==='blocked'?'close':'check');
+  const info=s==='done'?'<span class="step-id">'+label(previous(k))+'</span>':'';
+  const parcel=scene==='warehouse'&&s==='selected'?'<svg class="parcel" aria-hidden="true" viewBox="-2 -17 79 71"><use href="#box"/></svg>':'';
+  buttons.push('<button class="task '+s+'" '+pos(mid(a,b))+' '+common(k)+'>'+parcel+k+mark+info+'</button>');
+ });
+ const nodes=cfg.nodes.map((xy,i)=>{
+  const id=i+1;
+  const active=state.pending.find(x=>cfg.edges[x].includes(id));
+  const receiving=active&&cfg.edges[active][1]===id;
+  const role=active?(receiving?'接货':'递货'):'';
+  const face=receiving||(!active&&id===5)?'left':'right';
+  const figure='<svg class="humanoid '+face+'" aria-hidden="true" viewBox="-45 0 90 151"><use href="#'+(active?'handoff':'stand')+'"/></svg>';
+  const arrow=i?'<i aria-hidden="true" class="direction '+statusOf(keys[i-1])+'"></i>':'';
+  const drawing=scene==='wireless'?icon('wireless'):figure+arrow;
+  const title=id+' 号'+cfg.resource+(active?(scene==='warehouse'?'正在'+role:'已占用'):'');
+  return '<span class="station '+(active?'busy':'')+'" '+pos(xy)+' aria-label="'+title+'" title="'+title+'" data-role="'+(scene==='warehouse'?role:'')+'">'+drawing+id+'</span>';
+ });
+ $('#resources').innerHTML=layer([...edges,...hits])+nodes.join('')+buttons.join('');
+}
+function conflictGraph(){
+ const edges=[],hits=[],text=[];
+ const coords=cfg.layout;
+ const show=state.shown;
+ $('#show').innerHTML=icon(show?'hidden':'eye')+(show?'隐藏':'显示');
+ $('#show').setAttribute('aria-expanded',String(show));
+ $('#conflicts').hidden=!show;
+ $('#reveal').hidden=show;
+ $('#reveal').innerHTML=icon('eye')+'显示冲突图';
+ if(!show)return;
+ pairs.forEach(([a,b])=>{
+  const lineState=previous(a)||previous(b)?'inactive':state.pending.some(x=>x===a||x===b)?'active':'';
+  const x=coords[a],y=coords[b];
+  const pair=a+b;
+  edges.push(segment(x,y,'link '+lineState));
+  hits.push(segment(x,y,'touch','data-pair="'+pair+'"'));
+  const [px,py]=mid(x,y);
+  const shift='clamp(38px,5.1cqw,44px)';
+  text.push('<button class="pair '+lineState+'" data-pair="'+pair+'" style="--x:'+px+'%;--y:calc('+py+'% + '+shift+')" aria-label="'+a+' 和 '+b+' '+reason(a,b)+'">'+reason(a,b).replace('共用 ','<span class="long">共用 </span>')+'</button>');
+ });
+ const dots=Object.keys(coords).map(k=>{
+  const s=statusOf(k),mark=s==='available'?'':'<span class="marker">'+icon(s==='blocked'?'close':'check')+'</span>';
+  return '<button class="vertex '+s+'" '+pos(coords[k])+' '+common(k)+'>'+k+mark+'</button>';
+ });
+ $('#conflicts').innerHTML=layer([...edges,...hits])+text.join('')+dots.join('');
+}
+function inform(html,kind='',symbol='cursor'){
+ const msg=$('#message');
+ msg.className='message '+kind;
+ msg.innerHTML=icon(symbol)+'<span>'+html+'</span>';
+}
+function feedback(){
+ if(isFinished()){
+  const t=state.log.length, diff=t-best.length;
+  return inform('全部完成！共用 <b>'+t+' 步（'+duration(t)+'）</b>，'+(diff?'比最优方案多用 '+diff+' 步。':'已达到最短时间。'),'success','ok');
+ }
+ if(!state.pending.length){
+  if(!state.log.length) return inform('点击<b>'+(scene==='wireless'?'链路':'任务边')+'或字母</b>查看冲突，再点一次取消选择。');
+  const left=keys.filter(k=>!previous(k));
+  if(left.length===2) {
+   const r=reason(...left);
+   return inform('还剩 <b>'+join(left)+'</b>。'+(r?'两者'+r+'，需要分开安排。':'两者没有冲突，可以同时选择。'),'','bulb');
+  }
+  return inform('还剩 <b>'+join(left)+'</b>，请选择'+label(state.log.length+1)+'的任务。');
+ }
+ const blocked=keys.filter(k=>statusOf(k)==='blocked');
+ const free=keys.filter(k=>statusOf(k)==='available');
+ if(scene==='warehouse'&&state.pending.length===1&&blocked.length){
+  const k=state.pending[0];
+  const [a,b]=cfg.edges[k];
+  const why=blocked.length===1?handoffReason(k,blocked[0]):a+' 号递货时不能从 '+(a-1)+' 号接货，'+b+' 号接货时不能向 '+(b+1)+' 号递货';
+  return inform(why+'。<b class="danger">'+join(blocked)+'</b> 与 <b>'+k+'</b> 冲突。','','alert');
+ }
+ const msg=blocked.length?'<b class="danger">'+join(blocked)+'</b> 与已选任务冲突。':'';
+ let txt='已选 <b>'+join(state.pending)+'</b>。'+msg;
+ if(free.length)txt+='还可选 <b>'+join(free)+'</b>。';
+ else txt+='可以确认本步。';
+ inform(txt,'','ok');
+}
+function tags(row){return '<span class="tags">'+row.map(k=>'<span class="tag">'+k+'</span>').join('')+'</span>'}
+function sidePanel(){
+ const n=state.log.length;
+ const done=state.log.flat().length;
+ const finished=isFinished();
+ document.body.classList.toggle('complete',finished);
+ $('#stage').innerHTML=icon(finished?'trophy':'clock')+(finished?'调度完成':label(n+1));
+ $('#selection').innerHTML=finished?
+   '<div class="result">共 <strong>'+n+'</strong> 步，用时 <strong>'+duration(n)+'</strong></div>':
+   '<span class="draft-title">本步任务</span>'+(state.pending.length?'<div class="draft">'+state.pending.map(k=>
+   '<button data-key="'+k+'" aria-label="取消选择 '+k+'">'+k+icon('close')+'</button>').join('')+'</div>':'<span class="hint">尚未选择</span>');
+ $('#undo').disabled=!n;
+ $('#advance').disabled=!state.pending.length&&!finished;
+ $('#advance').innerHTML=finished?icon('reset')+'再试一次':icon('check')+'确认本步';
+ $('#count').innerHTML='已完成 <b>'+done+'</b> / '+keys.length;
+ $('#progress').innerHTML=keys.map((_,i)=>'<span class="'+(i<done?'filled':'')+'"></span>').join('');
+ $('#empty').hidden=n>0;
+ $('#steps').innerHTML=state.log.map((row,i)=>'<li><span>'+label(i+1)+'</span>'+tags(row)+icon('ok')+'</li>').join('');
+}
+function draw(){
+ const focus=document.activeElement, k=focus?.dataset.key;
+ const parent=focus?.classList.contains('vertex')?'#conflicts':'#resources';
+ resourceGraph();conflictGraph();sidePanel();feedback();
+ if(k&&keys.includes(k)&&!$(parent).hidden)$(parent+' button[data-key="'+k+'"]')?.focus({preventScroll:true});
+}
+function toggle(k){
+ if(!keys.includes(k))return;
+ const s=statusOf(k);
+ if(s==='blocked'||s==='done'){
+  inform(s==='blocked'?explain(k):k+' 已在'+label(previous(k))+'完成，无需重复安排。',s==='blocked'?'error':'success',s==='blocked'?'alert':'ok');
+  $$('button[data-key="'+k+'"]').forEach(btn=>{btn.classList.remove('shake');void btn.offsetWidth;btn.classList.add('shake')});
+  return;
+ }
+ state.pending=s==='selected'?state.pending.filter(x=>x!==k):[...state.pending,k].sort();
+ draw();
+}
+function confirmStep(){
+ if(!state.pending.length||isFinished())return;
+ state.log.push([...state.pending]);state.pending=[];draw();
+}
+function undo(){
+ if(!state.log.length)return;
+ state.pending=state.log.pop();draw();
+}
+function reset(){
+ state.pending=[];state.log=[];draw();
+}
+function openModal(title,content,symbol='bulb'){
+ $('#m-title').innerHTML=icon(symbol)+title;
+ $('#m-body').innerHTML=content;
+ $('#modal').showModal();
+}
+function showRules(){
+ const e=scene==='wireless'?'传输任务':'从左向右的交接任务';
+ openModal('调度规则','<h3>'+cfg.title+'</h3><p>'+cfg.extra+'</p><p>'+cfg.rule+'</p>'+
+  '<ol class="rules"><li>上图的数字表示'+cfg.resource+'，每条边代表一项'+e+'。点击边或字母选中任务，点击已选任务可取消。</li>'+
+  '<li>红色虚线表示本步不能选的任务。点击它可查看原因。下方冲突图用点代表任务，两点相连表示它们不能同时执行。</li>'+
+  '<li>每步至少选择一项任务。点击“确认本步”完成本步选择，每步用时 '+duration(1)+'。全部完成后可对比最优方案。</li>'+
+  '<li>“撤销”会放弃本步未确认的选择，回到上一步重新选择。“重置”仅清空当前场景。</li></ol>'+
+  '<div class="key">键盘操作　按字母键选择任务，按 Enter 确认本步，按 Ctrl / ⌘ + Z 撤销。</div>','help');
+}
+function plan(rowset,start=1){
+ return '<div class="plan">'+rowset.map((row,i)=>'<div>'+label(start+i)+tags(row)+'</div>').join(icon('next'))+'</div>';
+}
+function showBest(){
+ let html='<h3>最快用 '+best.length+' 步完成，共 <strong>'+duration(best.length)+'</strong></h3>'+plan(best)+'<p>'+cfg.proof+'</p>';
+ const left=keys.filter(k=>!previous(k));
+ if(state.log.length && !isFinished()){
+  const follow=optimum(left);
+  html+='<h3>保留已确认的 '+state.log.length+' 步，最快还需 '+follow.length+' 步</h3>'+plan(follow,state.log.length+1);
+  const total=state.log.length+follow.length;
+  const why=left.length===2&&reason(...left)?left.join(' 和 ')+' '+reason(...left)+'，要分开安排。':'';
+  html+='<p>'+why+'按此方案共需 '+duration(total)+'，'+(total===best.length?'仍能达到最短时间。':'比最优方案多用 '+(total-best.length)+' 步。')+'</p>';
+ }else{
+  const first=scene==='wireless'?'第一个时隙':'第一分钟';
+  html+='<h3>如果'+first+'先选 A 和 D 呢？</h3>'+plan([['A','D'],['B'],['C']])+'<p>B 和 C '+reason('B','C')+'，只能分开安排，因此需要 '+duration(3)+'。</p>';
+ }
+ html+='<button id="return" class="primary">返回调度</button>';
+ openModal('最优方案',html,'trophy');
+ $('#return').onclick=()=>$('#modal').close();
+}
+function advance(event){
+ if(!isFinished())confirmStep();
+ else if(event.detail<2)reset();
+}
+$$('[data-page]').forEach(btn=>btn.addEventListener('click',()=>setScenario(btn.dataset.page)));
+$('.workspace').addEventListener('click',e=>{
+ const t=e.target.closest('[data-key],[data-pair]');
+ if(!t)return;
+ if(t.dataset.key)return toggle(t.dataset.key);
+ const [a,b]=t.dataset.pair;
+ if(scene==='warehouse'){
+  const first=state.pending.includes(b)?b:a;
+  const why=state.pending.includes(first)?handoffReason(first,first===a?b:a):cfg.edges[a][1]+' 号不能同时从 '+cfg.edges[a][0]+' 号接货和向 '+cfg.edges[b][1]+' 号递货';
+  return inform('<b class="danger">'+a+' 和 '+b+'</b> 冲突。'+why+'。','','alert');
+ }
+ inform('<b class="danger">'+a+' 和 '+b+'</b> '+reason(a,b)+'，不能在'+roundName()+'执行。','','alert');
+});
+for(const event of ['pointerover','pointerout']){
+ $('#resources').addEventListener(event,e=>{
+  const target=e.target.closest('[data-key]');
+  if(!target||e.pointerType==='touch')return;
+  const k=target.dataset.key;
+  const on=event==='pointerover';
+  $$('#resources [data-line="'+k+'"],#resources .task[data-key="'+k+'"]').forEach(x=>x.classList.toggle('hover',on));
+ });
+}
+$('#reset').onclick=reset;
+$('#undo').onclick=undo;
+$('#advance').onclick=advance;
+$('#show').onclick=$('#reveal').onclick=()=>{state.shown=!state.shown;conflictGraph()};
+$('#best').onclick=showBest;
+$('#rules').onclick=showRules;
+$('#close-dialog').onclick=()=>$('#modal').close();
+$('#modal').addEventListener('click',e=>{
+ if(e.target!==$('#modal'))return;
+ const box=e.target.getBoundingClientRect();
+ if(e.clientY<box.top||e.clientX<box.left||e.clientY>box.bottom||e.clientX>box.right)e.target.close();
+});
+function fullMode(){
+ const isFull=!!(document.fullscreenElement||document.webkitFullscreenElement);
+ const hint=isFull?'退出全屏':'全屏显示';
+ $('#fullscreen').setAttribute('aria-label',hint);$('#fullscreen').title=hint;
+ $('#fullscreen').innerHTML=icon(isFull?'shrink':'expand');
+}
+if(!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen)$('#fullscreen').hidden=true;
+$('#fullscreen').onclick=async()=>{
+ try{
+  const root=document.documentElement;
+  if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  else await (root.requestFullscreen||root.webkitRequestFullscreen).call(root);
+ }catch(err){inform('当前窗口不支持全屏，请用浏览器直接打开网页。','','alert')}
+};
+document.addEventListener('fullscreenchange',fullMode);
+document.addEventListener('webkitfullscreenchange',fullMode);
+document.addEventListener('keydown',e=>{
+ if(e.repeat||e.isComposing||$('#modal').open||e.altKey)return;
+ if(e.ctrlKey||e.metaKey){
+  if(e.key.toLowerCase()==='z'&&!e.shiftKey){e.preventDefault();undo()}
+  return;
+ }
+ const k=e.key.toUpperCase();
+ if(keys.includes(k)){
+  e.preventDefault();toggle(k);
+  if(document.activeElement instanceof HTMLButtonElement)document.activeElement.blur();
+ }else if(e.key==='Enter'&&document.activeElement===document.body){
+  e.preventDefault();confirmStep();
+ }
+});
+setScenario('warehouse');
+
+</script>
+</body>
+</html>
