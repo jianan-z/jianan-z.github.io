@@ -1516,6 +1516,8 @@ const modal=$('#modal');
 const roomFromLink=new URLSearchParams(location.search).get('join');
 const teachingHost=location.origin==='https://jianan-z.github.io';
 const classroomService=teachingHost?'https://network-scheduling.pages.dev':location.origin;
+const studentPage=roomFromLink!==null;
+const mainLesson='https://jianan-z.github.io/teaching/network/scheduling.html';
 const storageKey=s=>'netclass:v1:'+s;
 const roomPattern=/^[0-9a-f]{32}$/;
 const ownerPattern=/^[0-9a-f]{64}$/;
@@ -1531,7 +1533,7 @@ async function post(room,action,data){
  const control=new AbortController();
  const timer=setTimeout(()=>control.abort(),8500);
  try{
-  const r=await fetch(classroomService+(room?'/api/'+room+'/'+action:'/api/create'),{
+  const r=await fetch(classroomService+'/api/'+(room?room+'/':'')+action,{
    method:'POST',headers:{'Content-Type':'application/json'},credentials:'omit',cache:'no-store',
    signal:control.signal,body:JSON.stringify(data),referrerPolicy:'strict-origin-when-cross-origin'
   });
@@ -1561,7 +1563,7 @@ function teacherInfo(text,offline=false){
  if(offline)$('#got-it').onclick=()=>modal.close();
  else $('#room-retry').onclick=openTeacher;
 }
-function buildDashboard(id,room){
+function buildDashboard(id,room,fixed,viewer){
  stageDialog('statistics','课堂统计',
   '<div class="stats-head"><span>'+titles[id]+'<span id="round-name"></span></span><span class="live-state" id="teacher-state" role="status">正在更新</span></div>'+
   '<div class="class-grid"><section class="invite"><button id="room-qr" aria-label="放大学生二维码" title="点击放大" aria-expanded="false"></button>'+
@@ -1578,10 +1580,20 @@ function buildDashboard(id,room){
   bars.hidden=!bars.hidden;
   reveal.setAttribute('aria-expanded',String(!bars.hidden));
  };
- const link=new URL(teachingHost?location.pathname:'/',location.origin);
+ const link=fixed?new URL(mainLesson):new URL(location.pathname,location.origin);
+ if(fixed)$('.invite h3').textContent='扫码加入课堂 · 固定码';
  link.searchParams.set('join',room);
  const field=$('#room-url');
  field.value=link.href;
+ if(viewer){
+  $('#m-title').innerHTML=icon('stats')+'课堂二维码';
+  $('#teacher-state').hidden=true;
+  $('#clear-stats').remove();
+  $('#reset-panel').remove();
+  $('.stats-bottom p').textContent='请在原教师浏览器中管理课堂和重置统计。';
+  $('.distribution').innerHTML='<h3>加入'+titles[id]+'课堂</h3><p>扫码或点击下方按钮，加入后可查看本轮全班统计。</p><button id="join-here" class="primary">在本机加入</button>';
+  $('#join-here').onclick=()=>location.assign('?join='+room);
+ }
  field.onclick=()=>field.select();
  $('#copy-room').onclick=async()=>{
   let ok=false;
@@ -1596,7 +1608,7 @@ function buildDashboard(id,room){
   qr.title=zoom?'点击还原':'点击放大';
   qr.setAttribute('aria-label',zoom?'还原学生二维码':'放大学生二维码');
   $('.stats-bottom').hidden=zoom;
-  $('#reset-panel').hidden=true;
+  if(!viewer)$('#reset-panel').hidden=true;
   modal.scrollTop=0;
  };
  try{window.drawRoomQr(qr,link.href)}
@@ -1617,11 +1629,11 @@ function renderStats(stats){
  $('#teacher-state').textContent='实时更新';
  $('#teacher-state').className='live-state synced';
 }
-// 课堂汇总与二维码使用同一课堂。学生和本地单机只显示本页练习次数。
+// 课堂成员和教师按同一轮次显示汇总。只有离线单机版累计个人练习次数。
 const results=$('#results'), resultBars=$('#result-bars'), resultTitle=$('#result-title');
 const resultState=$('#result-state'), inviteBtn=$('#result-invite');
 const singlePage=location.protocol==='file:'||(!teachingHost&&location.hostname.endsWith('.github.io'));
-const privatePractice=roomFromLink!==null||singlePage;
+const privatePractice=singlePage&&!studentPage;
 const practice={warehouse:[0,0,0],wireless:[0,0,0]};
 let summaryTimer,summaryScene=scene,summaryGeneration=0;
 const teachers=new Map();
@@ -1629,9 +1641,15 @@ function loadTeacher(id){
  if(teachers.has(id))return teachers.get(id);
  const request=(async()=>{
   const key='teacher:'+id;
+  let data=read(key);
+  const owner=ownerPattern.test(data?.owner)?data.owner:undefined;
+  const fixed=await post(null,'fixed',{scene:id,owner});
+  if(fixed.fixed){
+   if(fixed.scene!==id||!roomPattern.test(fixed.room))throw new Error('课堂配置错误');
+   return {room:fixed.room,owner:fixed.admin?owner:null,fixed:true,viewer:!fixed.admin,stats:fixed};
+  }
   if(!save('check',1))throw {code:'storage'};
   forget('check');
-  let data=read(key);
   if(roomPattern.test(data?.room)&&ownerPattern.test(data?.owner)){
    try{return {...data,stats:await post(data.room,'stats',{owner:data.owner})}}
    catch(e){if(e.code!==404)throw e}
@@ -1657,11 +1675,18 @@ function showDistribution(values,unit){
 }
 function displayClass(data){
  if(!results.open||privatePractice||data.scene!==scene)return;
+ if(!data.counts){
+  resultBars.replaceChildren();
+  resultTitle.textContent='加入课堂后可查看全班统计';
+  resultState.textContent='';
+  inviteBtn.hidden=studentPage;
+  return;
+ }
  const total=showDistribution(names.map(k=>data.counts[k]),'人');
- resultTitle.textContent='第 '+data.epoch+' 轮 · 已完成 '+(total-data.counts.unfinished)+' / '+total+' 人';
+ resultTitle.textContent='第 '+data.epoch+' 轮 · 全班 '+total+' 人 · 已完成 '+(total-data.counts.unfinished)+' 人';
  resultState.textContent='实时更新';
  resultState.className='synced';
- inviteBtn.hidden=false;
+ inviteBtn.hidden=studentPage;
 }
 function displayPractice(){
  const n=showDistribution(practice[scene],'次');
@@ -1674,6 +1699,13 @@ function stopSummary(){
 }
 function refreshSummary(){
  stopSummary();
+ if(studentPage){
+  if(!results.open||modal.open||document.hidden){planSync();return}
+  if(entry&&entry.scene===scene)displayClass(entry);
+  if(!entry||entry.scene!==scene||!entry.joined)return;
+  sync(true);
+  return;
+ }
  if(!results.open)return;
  if(privatePractice){displayPractice();return}
  if(modal.open||document.hidden)return;
@@ -1690,6 +1722,7 @@ function refreshSummary(){
    const reply=await loadTeacher(id);
    if(!active())return;
    displayClass(reply.stats);
+   if(reply.viewer)return;
   }catch(e){
    if(!active())return;
    resultState.textContent=e.code==='storage'?'请允许本地存储':'连接中断，正在重试';
@@ -1703,7 +1736,7 @@ function refreshSummary(){
 results.addEventListener('toggle',refreshSummary);
 inviteBtn.onclick=openTeacher;
 modal.addEventListener('close',refreshSummary);
-document.addEventListener('visibilitychange',refreshSummary);
+if(!studentPage)document.addEventListener('visibilitychange',refreshSummary);
 document.addEventListener('schedule:finished',e=>{
  if(!privatePractice)return;
  const {scene:id,steps}=e.detail;
@@ -1740,7 +1773,11 @@ async function openTeacher(){
    [404,405].includes(e.code)?'当前网址没有启用统计服务。请从完整课堂项目启动，或检查部署设置。':'请检查网络和课堂服务，稍后重试。');return;
  }finally{ctrlLock=false}
  const {room,owner}=roomData;
- buildDashboard(id,room);
+ buildDashboard(id,room,roomData.fixed,roomData.viewer);
+ if(roomData.viewer){
+  $('#round-name').textContent=' · 第 '+stats.epoch+' 轮';
+  return;
+ }
  renderStats(stats);
  let resetting=false,guard=null,seq=0;
  const refresh=async()=>{
@@ -1801,6 +1838,7 @@ $('#statistics').onclick=openTeacher;
 
 if(roomFromLink===null)return;
 $('#statistics').hidden=true;
+results.hidden=true;
 $('#student-banner').hidden=false;
 const studentKey='student:'+roomFromLink;
 let identity=read(studentKey);
@@ -1816,6 +1854,18 @@ function statusText(text,action='',fn=null,bad=false){
 }
 function banner(){
  if(!entry)return;
+ results.hidden=!entry.joined||scene!==entry.scene;
+ if(results.hidden){
+  results.open=false;
+  resultBars.replaceChildren();
+  resultTitle.textContent=resultState.textContent='';
+ }else if(results.open){
+  displayClass(entry);
+  if(offline){
+   resultState.textContent='连接中断，正在重试';
+   resultState.className='warning';
+  }
+ }
  if(scene!==entry.scene){
   statusText('当前为自主练习，本场统计仅限'+titles[entry.scene]+'。','返回课堂',()=>setScenario(entry.scene));return;
  }
@@ -1829,7 +1879,7 @@ function invite(){
  if(!entry||entry.joined)return;
  stageDialog('join','加入课堂',
   '<div class="join-content"><h3>'+titles[entry.scene]+' · 第 '+entry.epoch+' 轮</h3>'+
-  '<p>加入后计入参与人数。完成全部任务后，系统自动记录第一次完成的步数。</p>'+
+  '<p>加入后可展开“统计结果”查看全班人数。系统只记录本轮首次完成的步数。</p>'+
   '<p class="join-note" id="join-note">无需填写姓名，请用同一个浏览器作答。</p></div>'+
   '<button id="join-room" class="primary">加入课堂</button>');
  $('#join-room').onclick=async()=>{
@@ -1845,6 +1895,7 @@ function invite(){
    if($('#join-note'))$('#join-note').textContent='加入失败，请检查网络并重试。';
   }finally{
    busy=false;
+   planSync();
    if($('#join-room'))$('#join-room').disabled=false;
   }
  };
@@ -1872,6 +1923,9 @@ function accept(reply){
  entry=reply;
  offline=false;
  if(changed){
+  results.open=false;
+  resultBars.replaceChildren();
+  resultState.textContent=resultTitle.textContent='';
   const d=read(draftKey);
   const restored=entry.joined&&restoreProgress(entry.scene,d);
   waiting=restored&&!entry.steps&&Array.isArray(d.waiting)?d.waiting:null;
@@ -1887,10 +1941,12 @@ function accept(reply){
 }
 function planSync(){
  clearTimeout(timeCheck);
- timeCheck=setTimeout(sync,offline?4500:waiting?200:12000);
+ const live=entry?.joined&&scene===entry.scene&&results.open&&!modal.open&&!document.hidden;
+ timeCheck=setTimeout(sync,offline?4500:waiting?200:live?2200:12000);
 }
 async function sync(force=false){
  if(busy)return;
+ clearTimeout(timeCheck);
  if(document.hidden&&force!==true&&!waiting&&!connecting){planSync();return}
  busy=true;
  try{
