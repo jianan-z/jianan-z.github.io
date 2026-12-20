@@ -52,7 +52,7 @@ h1{font-size:clamp(26px,2.38vw,38px);font-weight:720;line-height:1.4;letter-spac
 body:not([data-scene=wireless]) .wireless-art,body[data-scene=wireless] .warehouse-art{display:none}
 .workspace{display:grid;grid-template-columns:minmax(0,2.07fr) minmax(340px,1fr);gap:var(--gap);padding-bottom:clamp(20px,4vh,52px)}
 .card{border:1px solid #e0e8f5;box-shadow:0 5px 18px rgba(48,76,131,.045),0 1px 3px rgba(48,76,131,.04);border-radius:21px;background:#fff}
-.board{display:grid;grid-template-rows:1.24fr 1fr;min-height:clamp(540px,calc(95vh - var(--bar) - var(--hero)),760px);overflow:hidden}
+.board{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1.24fr 1fr;min-height:clamp(540px,calc(95vh - var(--bar) - var(--hero)),760px);overflow:hidden}
 .physical,.relation{position:relative;isolation:isolate;display:flex;flex-direction:column;padding:var(--u);padding-block:calc(.9 * var(--u));min-height:0}
 .physical::before,.relation::before{content:"";position:absolute;z-index:-1;inset:0;background-image:radial-gradient(#e0e8f6 .95px,transparent 1px);background-position:center;background-size:19px 19px;mask-image:linear-gradient(transparent 12%,#000 42%,#000 62%,transparent 93%)}
 .relation::before{opacity:.65}
@@ -109,6 +109,12 @@ h2 .ico{color:var(--blue);width:1.16em;height:1.16em;stroke-width:2}
 .message.success{background:#e7f9f2;color:#077958}
 .message.success .ico,.message.success b{color:#078768}
 .rel-title{gap:16px}
+.physical,.relation,.canvas,.headline,.legend,.rel-title,.controls,.controls .card,.intro>div{min-width:0}
+.rel-title h2,#show,.physical h2{white-space:nowrap;flex:none}
+#detail{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.relation .headline{gap:10px}
+.physical .headline,.legend{flex-wrap:wrap}
+#conflicts{--pair-gap:clamp(38px,5.1cqw,44px)}
 .rel-title span,.small{font-size:clamp(14px,1.02vw,16px);color:var(--muted)}
 .small{gap:6px;min-height:32px}
 .small .ico{width:1.22em;height:1.22em}
@@ -131,7 +137,7 @@ h2 .ico{color:var(--blue);width:1.16em;height:1.16em;stroke-width:2}
 .link{stroke:#a4b4cc;stroke-width:3.5;stroke-linecap:round}
 .link.active{stroke:var(--red);stroke-width:4}
 .link.inactive{stroke:#bac9de;stroke-width:3}
-.pair{white-space:nowrap;font-size:clamp(13px,1.85cqw,17px);font-weight:500;line-height:1.4;color:#637692;padding:2px 4px;border-radius:6px;background:#ffffffc9}
+.pair{gap:0;white-space:nowrap;font-size:clamp(13px,1.85cqw,17px);font-weight:500;line-height:1.4;color:#637692;padding:2px 4px;border-radius:6px;background:#ffffffc9}
 .pair.active{color:#d73346;font-weight:620}
 .pair:hover{color:#d43749;background:#fff1f3}
 .marker{position:absolute;right:-6%;top:-6%;background:var(--wire);display:grid;place-items:center;width:.92em;height:.92em;border-radius:50%;border:2px solid #fff;color:white}
@@ -147,7 +153,7 @@ h2 .ico{color:var(--blue);width:1.16em;height:1.16em;stroke-width:2}
 .draft button:hover{box-shadow:0 0 0 4px var(--tint)}
 .draft .ico{width:16px;height:16px;stroke-width:2.2}
 .actions{gap:12px}
-.primary,.secondary,#best{border-radius:12px;height:clamp(46px,5.75vh,57px);font-size:clamp(16px,1.22vw,19px);font-weight:600}
+.primary,.secondary{border-radius:12px;height:clamp(46px,5.75vh,57px);font-size:clamp(16px,1.22vw,19px);font-weight:600}
 .primary{color:white;flex:1;background:var(--blue);box-shadow:0 4px 10px #184cd91a}
 .primary:disabled{background:#88afff;box-shadow:none}
 .primary:enabled:hover{background:#164ddc;box-shadow:0 5px 13px #184cd929}
@@ -169,9 +175,6 @@ h2 .ico{color:var(--blue);width:1.16em;height:1.16em;stroke-width:2}
 #steps .ico{color:var(--green);width:20px;height:20px}
 .tags{display:flex;gap:7px;flex:1;align-items:center;margin-left:4%}
 .tag{height:30px;min-width:36px;font-size:17px}
-#best{width:100%;font-size:clamp(15px,1.12vw,18px);background:#eff5ff;color:#225ddc;gap:8px;height:clamp(43px,5.35vh,56px);margin-top:6px}
-#best .ico:last-child{position:absolute;right:16px;width:1.08em}
-#best:hover{background:#e3edfe}
 .complete #stage,.complete #stage .ico{color:#078969}
 .result{line-height:1.6;font-size:clamp(16px,1.16vw,19px);color:#354967}
 .result strong{font-size:1.36em;color:#088969;padding:0 2px}
@@ -182,10 +185,6 @@ dialog h3{font-size:17px;margin:20px 0 6px}
 dialog p{color:#536785;font-size:16px;line-height:1.75}
 dialog strong{color:#225ad3}
 #close-dialog{width:32px;height:32px;color:#536481}
-.plan{margin:16px 0;padding:15px;border-radius:14px;background:#f3f7fd;display:flex;gap:8px;align-items:center;justify-content:space-around}
-.plan>div{display:flex;flex-direction:column;align-items:center;font-size:14px;color:#556783;gap:9px}
-.plan .tags{margin:0}
-.plan .ico{color:#8499b8;width:1em}
 dialog .primary{width:100%;margin-top:22px}
 .rules{padding-left:1.3em;margin:16px 0 0;color:#536785;line-height:1.75}
 .rules li+li{margin-top:8px}
@@ -218,7 +217,7 @@ dialog .primary{width:100%;margin-top:22px}
  #resources{min-height:113px;margin-block:6px}
  #conflicts{min-height:118px;margin-top:0}
  #selection{min-height:64px}
- .primary,.secondary,#best{height:43px}
+ .primary,.secondary{height:43px}
  #progress{margin-top:12px}
  #log{min-height:127px;padding:4px 0}
  #empty{gap:6px}
@@ -234,7 +233,7 @@ dialog .primary{width:100%;margin-top:22px}
  #fullscreen{height:33px;width:33px}
  nav{margin-right:0;gap:10px}
  nav button{gap:6px;font-size:15px;padding:0 4px}
- .workspace{grid-template-columns:1fr}
+ .workspace{grid-template-columns:minmax(0,1fr)}
  .board{min-height:480px;grid-template-rows:1.14fr 1fr}
  .controls{display:grid;grid-template-columns:1fr 1fr;align-items:start}
  .intro>div{width:69%}
@@ -247,7 +246,7 @@ dialog .primary{width:100%;margin-top:22px}
  #empty svg{display:none}
  #log{min-height:60px}
  #steps li{min-height:37px}
- .primary,.secondary,#best{height:43px}
+ .primary,.secondary{height:43px}
  #resources{min-height:132px}
  #conflicts{min-height:125px}
  .message{min-height:42px;padding:10px 12px}
@@ -263,24 +262,24 @@ dialog .primary{width:100%;margin-top:22px}
  .tools{justify-self:end;font-size:13px;gap:16px}
  #fullscreen::before,#close-dialog::before,.draft button::before{content:"";position:absolute;inset:-6px}
  #fullscreen{height:30px;width:30px}
- .art{visibility:hidden;width:0;height:0}
+ .art{opacity:0;width:1px;height:1px}
  .intro{height:auto;padding:15px 4px 13px}
  .intro>div{width:100%}
  h1{font-size:clamp(17px,4.85vw,23px);line-height:1.5}
  .intro p{font-size:14px;line-height:1.6;margin-top:6px}
  .card{border-radius:16px}
- .board{min-height:0;grid-template-rows:auto auto}
+ .board,.board.collapsed{min-height:0;grid-template-rows:auto auto}
  h2{font-size:17px;gap:6px}
  .legend{gap:9px;font-size:12px}
  .legend span{gap:4px}
  .legend i{width:13px;height:3px}
  .physical,.relation{padding-inline:14px}
  .physical h2{white-space:nowrap}
- .physical .headline{gap:6px}
+ .physical .headline{gap:6px;flex-wrap:wrap}
  .complete .legend i{height:7px;width:7px;border-radius:50%}
  #resources .touch{stroke-width:44px}
  .task::before,.vertex::before{inset:-7px}
- .primary,.secondary,#best{min-height:46px}
+ .primary,.secondary{min-height:46px}
  .relation{padding-top:4px;padding-bottom:6px}
  .canvas{flex:auto}
  #resources{min-height:98px;margin:4px 0 7px}
@@ -336,9 +335,6 @@ dialog .primary{width:100%;margin-top:22px}
  .pair{font-size:11px}
  .station,.vertex{min-width:28px}
  .tag{padding:0 6px;min-width:27px}
- .plan{padding:12px 6px;gap:4px}
- .plan>div{white-space:nowrap;font-size:13px}
- .plan .ico{width:12px;height:12px}
 }
 @media(max-width:365px){
  .wrap{width:96%}
@@ -383,7 +379,7 @@ dialog .primary{width:100%;margin-top:22px}
  .intro h1 span{white-space:nowrap}
  .message{min-height:50px}
  #conflicts{min-height:108px}
- .rel-title span{white-space:nowrap}
+ #detail{display:none}
  .vertex{box-shadow:0 2px 5px #1b438710}
 }
 @media(max-width:490px){
@@ -480,7 +476,7 @@ dialog .primary{width:100%;margin-top:22px}
  .step-id{font-size:10px}
 }
 @media(max-width:365px){
- .rel-title span{display:none}
+ #detail{display:none}
  .rel-title{gap:6px}
 }
 
@@ -523,11 +519,11 @@ dialog .primary{width:100%;margin-top:22px}
  .tools{gap:13px;font-size:13px}
  .intro{height:auto;padding:10px 2px}
  .intro>div{width:100%;max-width:100%}
- .art{visibility:hidden;inline-size:0;block-size:0}
+ .art{opacity:0;inline-size:1px;block-size:1px}
  h1{font-size:20px}
  .intro p{font-size:14px;margin-top:3px}
  .workspace{grid-template-columns:minmax(0,1fr) clamp(218px,29%,264px);align-items:start;padding-bottom:12px}
- .board{min-height:0;grid-template-rows:auto auto}
+ .board,.board.collapsed{min-height:0;grid-template-rows:auto auto}
  .physical,.relation{padding:10px 12px}
  .headline h2{font-size:16px;gap:6px}
  .headline .small{font-size:13px;gap:4px}
@@ -541,7 +537,7 @@ dialog .primary{width:100%;margin-top:22px}
  .station.busy[data-role]:not([data-role=""])::after{font-size:11px;top:calc(100% + 5px)}
  .relation,.collapsed .relation{padding-block:3px}
  .rel-title{gap:8px}
- .rel-title span{font-size:12px}
+ #detail{display:none}
  #show{min-height:40px}
  #conflicts{min-height:95px;margin-top:0}
  .controls{display:flex;flex-direction:column;align-items:stretch}
@@ -553,7 +549,7 @@ dialog .primary{width:100%;margin-top:22px}
  .draft{gap:8px}
  .draft button{min-width:42px;height:32px;font-size:16px;padding:0 5px;gap:3px}
  .actions{gap:8px}
- .primary,.secondary,#best{height:43px;min-height:43px;font-size:14px;gap:5px}
+ .primary,.secondary{height:43px;min-height:43px;font-size:14px;gap:5px}
  .secondary{width:35%}
  .history{min-height:0}
  #count,#empty{font-size:12px}
@@ -561,13 +557,119 @@ dialog .primary{width:100%;margin-top:22px}
  #log{padding:6px 0;min-height:52px}
  #steps li{min-height:34px;font-size:13px;gap:6px}
  .tag{height:26px;min-width:28px;padding:0 6px;font-size:15px}
- #best .ico:last-child{right:8px}
  .result{font-size:14px}
 }
 @media (min-width:650px) and (max-width:770px) and (max-height:540px){
  .board #resources{min-height:144px;margin-top:20px}
  .legend{font-size:11px;gap:7px}
  .legend i{width:10px}
+}
+
+/* 图形的宽度由卡片决定，放大字号时仅让图例换行。 */
+.canvas{width:100%;align-self:center}
+.wires{display:block}
+.station,.vertex{align-content:center}
+.humanoid{width:calc(.596 * var(--bot))}
+.parcel{width:calc(.5 * var(--bot))}
+.station>.ico{height:auto}
+@media(max-width:700px){
+ .board .physical,.board .relation{min-width:0}
+ .physical .headline{row-gap:8px}
+ .legend{row-gap:5px}
+ .physical .canvas,.relation .canvas{flex:0 0 auto}
+ #resources{height:clamp(152px,37vw,180px);min-height:152px;margin:16px 0 9px}
+ body[data-scene=wireless] #resources{height:145px;min-height:145px;margin:1px 0 8px}
+ #conflicts{height:112px;min-height:112px}
+ .board .station>.ico{width:clamp(20px,6vw,32px);height:clamp(20px,6vw,32px);bottom:calc(100% + 7px)}
+ .board .station{width:clamp(26px,7.2vw,39px);height:clamp(26px,7.2vw,39px);min-width:0;font-size:clamp(14px,4vw,19px)}
+ .board #resources{--bot:clamp(44px,13.3vw,68px)}
+ .board .station.busy[data-role]:not([data-role=""])::after{top:calc(100% + 6px);font-size:11px}
+ .rel-title h2,#show{flex-shrink:0;white-space:nowrap}
+ .pair .long{display:none}
+ .physical .message span{min-width:0;overflow-wrap:anywhere}
+ .station>.ico,.humanoid,.direction,.parcel{pointer-events:none}
+}
+@media(max-width:500px){
+ .board .task{--drop:clamp(35px,9.6vw,43px);margin-top:var(--drop);height:clamp(32px,9vw,40px);width:clamp(33px,10vw,45px);font-size:clamp(16px,4.6vw,20px);border-radius:9px}
+ .board .task .step-id{font-size:clamp(10px,2.85vw,12px);top:calc(100% + 13px)}
+ .board .vertex{width:clamp(32px,10vw,44px);height:clamp(32px,10vw,44px);font-size:clamp(16px,4.9vw,21px)}
+ .board .pair{font-size:clamp(10px,3.15vw,14px);padding-inline:0}
+ .board .station.busy .direction,.board .direction{right:calc(100% + 4px);width:8px;height:10px}
+ .task>.ico{top:-6px;right:-4px}
+ .board .task.selected{box-shadow:0 0 0 3px var(--halo)}
+ .board .station.busy{box-shadow:0 0 0 1px var(--step-color),0 0 0 4px var(--tint)}
+}
+@media(max-width:360px){
+ .physical .headline{align-items:flex-start;flex-direction:column}
+ .physical .legend{width:100%;justify-content:space-between;font-size:11px}
+ .board .physical,.board .relation{padding-inline:11px}
+ .complete .legend i{width:6px;height:6px;display:inline-block}
+}
+@media(max-width:310px){
+ .brand{font-size:15px;gap:5px}
+ .brand svg{width:25px;height:25px}
+ .tools{gap:7px}
+ #fullscreen{display:none}
+ .bar{grid-template-columns:minmax(0,1fr) auto}
+ .intro{padding:10px 1px}
+ .intro h1{font-size:16px}
+ .pair .resource-kind{display:none}
+ .pair::before{content:"";position:absolute;inset:-6px -7px}
+ .intro p{font-size:13px}
+ .board .physical,.board .relation,.controls .card{padding-inline:9px}
+ .board .station{height:23px;width:23px;font-size:13px}
+ .board .station.busy[data-role]:not([data-role=""])::after{font-size:10px}
+ .board .task,.board .vertex{width:31px;height:31px}
+ .board .task{--drop:40px}
+ .task>.ico{width:13px;height:13px}
+ .board .station.busy[data-role]:not([data-role=""])::after{top:calc(100% + 5px)}
+ .board .task::before,.board .vertex::before{inset:-6px}
+ .board .task .step-id{font-size:10px}
+ .physical .legend{font-size:10px;gap:4px}
+ .legend span{gap:2px}
+ .legend i{width:9px}
+ .board .pair{font-size:10px}
+ .current h2{font-size:14px;gap:4px}
+ .actions{gap:7px}
+ .actions button{font-size:14px;gap:4px}
+ .draft{gap:5px}
+ .draft button{min-width:30px;font-size:14px;padding:0 3px;gap:2px}
+ .draft button::before{inset:-4px -2px}
+ .current .hint{font-size:11px}
+ .current #reset{font-size:12px}
+ #count,#empty{font-size:12px}
+ .tag{font-size:15px}
+ #steps li{gap:6px;font-size:13px}
+}
+@media (min-width:650px) and (max-width:960px) and (max-height:540px) {
+ .board #resources{height:145px;min-height:145px;margin:18px 0 7px;--bot:clamp(48px,6.8vw,62px)}
+ body[data-scene=wireless] .board #resources{height:132px;min-height:132px;margin:0 0 8px}
+ .board #conflicts{height:104px;min-height:104px}
+ .board .station{width:clamp(28px,4.2vw,38px);height:clamp(28px,4.2vw,38px);font-size:16px}
+ .board .station>.ico{height:26px;width:26px}
+}
+@supports not (width:1cqw){
+ .canvas{--pair-gap:38px}
+ #resources,.board.collapsed #resources{--bot:clamp(43px,13vw,85px);--inset:0px}
+ .task,.task.selected,.task.done,.task.blocked{width:46px;height:36px;font:700 18px/1 Arial}
+ .station,.vertex{width:36px;height:36px;font:700 16px/1 Arial}
+ .pair{font-size:13px}
+ .step-id{font-size:11px}
+ .direction{width:8px;height:11px}
+ .parcel{bottom:calc(50% + .45 * var(--bot) + 19px + var(--drop,0px))}
+ @media(max-width:700px){
+  .board.collapsed #resources{--bot:clamp(44px,13.3vw,68px)}
+  .board #resources{--inset:calc(10.34vw - 3px - .612 * var(--bot))}
+  .task>.ico{position:absolute;right:-5px;top:-5px}
+ }
+}
+@supports not (translate:-50% -50%){
+ .station,.task,.vertex,.pair,.step-id{transform:translate(-50%,-50%)!important}
+ .humanoid,.station>.ico,.parcel{transform:translateX(-50%)}
+ .humanoid.left{transform:translateX(-50%) scaleX(-1)}
+ .busy .humanoid.right{transform:translateX(calc(-50% + var(--inset)))}
+ .busy .humanoid.left{transform:translateX(calc(-50% - var(--inset))) scaleX(-1)}
+ .direction{transform:translateY(-50%)}
 }
 
 
@@ -642,7 +744,7 @@ dialog .primary{width:100%;margin-top:22px}
  #modal[data-view=statistics] h2{font-size:20px}
  .stats-head{font-size:14px;margin-top:6px}
  .live-state{font-size:12px}
- .class-grid{grid-template-columns:1fr;gap:4px;margin:13px 0;padding-top:15px}
+ .class-grid{grid-template-columns:minmax(0,1fr);gap:4px;margin:13px 0;padding-top:15px}
  .invite{display:grid;grid-template-columns:minmax(105px,45%) minmax(0,1fr);column-gap:12px;align-items:center}
  #room-qr{grid-row:1/4}
  .invite h3{font-size:15px;align-self:end}
@@ -669,6 +771,56 @@ dialog .primary{width:100%;margin-top:22px}
 .class-grid.zoom h3{align-self:center;margin-bottom:0}
 .class-grid.zoom h3::after{content:" · 点击二维码返回统计";font-size:14px;font-weight:400;color:var(--muted)}
 @media(max-width:365px){.class-grid.zoom h3::after{display:block;margin-top:3px}}
+
+/* 结果默认收起，投屏邀请学生时不提前展示步数分布。 */
+#results{border-top:1px solid var(--line);margin-top:6px;padding-top:5px}
+#results summary,#reveal-bars{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer;list-style:none;color:var(--ink);font-weight:650;font-size:clamp(16px,1.2vw,19px);user-select:none}
+#results summary::-webkit-details-marker{display:none}
+#results summary:focus-visible{outline:3px solid #6698fc;border-radius:8px}
+#results summary .ico,#reveal-bars .ico{color:var(--blue)}
+#results summary .ico:last-child,#reveal-bars .ico:last-child{transform:rotate(90deg);width:1em;height:1em}
+#results[open] summary .ico:last-child,#reveal-bars[aria-expanded=true] .ico:last-child{transform:rotate(-90deg)}
+.fold-label{font-size:14px;color:#285dc9;margin-left:auto;font-weight:580}
+.fold-label::after{content:"展开"}
+#results[open] .fold-label::after,#reveal-bars[aria-expanded=true] .fold-label::after{content:"收起"}
+#results-content{padding:0 0 1px;font-variant-numeric:tabular-nums}
+.result-head,.summary-row{display:flex;align-items:center;gap:8px;justify-content:space-between;color:#405477}
+.result-head{font-size:14px;margin:4px 0 12px;flex-wrap:wrap;row-gap:4px}
+#result-state{font-size:13px;color:#60718e}
+#result-state.synced{color:#00785e}
+#result-state.warning{color:#9c5305}
+#result-bars{display:grid;gap:10px}
+.summary-row{font-size:14px;display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:10px}
+.summary-row .track{height:8px;margin:0}
+.summary-row:last-child:nth-child(4) .track i{background:#8b9bb6}
+.summary-row span:last-child{min-width:3.7em;text-align:right}
+.summary-row b{font-size:16px;color:var(--ink)}
+#result-invite{margin-top:13px;background:#eff5ff;color:#245bcd;width:100%;height:42px;border-radius:10px;font-size:15px;font-weight:580}
+#result-invite:hover,#reveal-bars:hover{background:#edf4ff}
+#reveal-bars{width:100%;background:#f4f7fd;border-radius:10px;padding:0 13px;flex:none}
+#dashboard-bars{margin-top:15px}
+.distribution{justify-content:center;min-width:0}
+.class-totals{flex-wrap:wrap;row-gap:8px}
+@media(max-width:700px){
+ #results{margin-top:2px;padding-top:3px;margin-bottom:-5px}
+ #results[open]{margin-bottom:0}
+ .summary-row{font-size:13px}
+ .result-head{font-size:13px}
+ #result-state{font-size:12px}
+ #reveal-bars{font-size:15px}
+}
+@media(max-width:340px){
+ #modal[data-view=statistics]{padding:12px}
+ .stats-head{flex-wrap:wrap;font-size:13px}
+ .class-totals{gap:8px}
+ .class-totals span{font-size:12px}
+ .class-totals b{font-size:18px}
+ .class-totals span+span{padding-left:8px}
+ .invite{grid-template-columns:minmax(84px,43%) minmax(0,1fr);column-gap:7px}
+ .invite h3{font-size:13px}
+ .summary-row{font-size:12px;gap:6px}
+ .summary-row span:last-child{min-width:3em}
+}
 
 </style>
 </head>
@@ -946,7 +1098,14 @@ dialog .primary{width:100%;margin-top:22px}
      </div>
      <ol id="steps"></ol>
     </section>
-    <button id="best"><svg class="ico"><use href="#i-bulb"/></svg>查看最优方案<svg class="ico"><use href="#i-next"/></svg></button>
+    <details id="results">
+     <summary><svg class="ico"><use href="#i-stats"/></svg>统计结果<span class="fold-label" aria-hidden="true"></span><svg class="ico"><use href="#i-next"/></svg></summary>
+     <section id="results-content" aria-label="统计明细">
+      <div class="result-head"><span id="result-title"></span><span id="result-state" role="status"></span></div>
+      <div id="result-bars"></div>
+      <button id="result-invite" hidden><svg class="ico"><use href="#i-graph"/></svg>显示课堂二维码</button>
+     </section>
+    </details>
    </section>
   </aside>
  </div>
@@ -1037,19 +1196,17 @@ const cases={
   title:'五台机器人传递四箱货，最快要几分钟？',
   rule:'每箱货只向右传一次，用时 <b>1 分钟</b>。同一台机器人不能同时接货和递货。',
   ...chain, resource:'机器人',
-  proof:'2 号从 1 号接货时，不能同时把另一箱货递给 3 号，所以 A 和 B 至少需要两分钟。第一分钟选 A、C，第二分钟选 B、D，两分钟就能完成全部交接。',
   extra:'1 至 4 号机器人各有一箱货要递给右边的机器人。四项任务从第一分钟起都能执行，每台机器人每分钟最多参与一次交接。'
  },
  wireless:{
   title:'四条链路传完数据，最少要几个时隙？',
   rule:'每条链路传输一次，占用 <b>1 个时隙</b>。同一时隙内，每个接入点最多参与一次传输。',
   ...chain, resource:'接入点',
-  proof:'A 和 B 共用 2 号接入点，至少需要两个时隙。先让 A、C 同时传输，再让 B、D 同时传输，两个时隙就够了。',
   extra:'5 个 Wi-Fi 接入点按顺序相连，4 条链路各有一份独立的数据要传。所有链路都已就绪，只考虑共用接入点引起的冲突。'
  }
 };
 const sessions={};
-let scene, cfg, keys, state, pairs, best;
+let scene, cfg, keys, state, pairs;
 const label=n=>scene==='wireless'?'时隙 '+n:'第 '+n+' 分钟';
 const duration=n=>n+(scene==='wireless'?' 个时隙':' 分钟');
 const roundName=()=>scene==='wireless'?'同一时隙':'同一分钟';
@@ -1083,23 +1240,10 @@ function explain(k){
  }
  return list.map(x=>k+' 和 '+x+' '+reason(k,x)).join('，')+'，不能在'+roundName()+'执行。';
 }
-// 对剩余任务的所有非空子集做精确搜索。子集内必须两两兼容。
-function optimum(remaining){
- if(!remaining.length) return [];
- let answer=null;
- for(let mask=1;mask<(1<<remaining.length);mask++){
-  const group=remaining.filter((_,i)=>mask&(1<<i));
-  if(group.some((k,i)=>group.slice(i+1).some(x=>reason(k,x)))) continue;
-  const trial=[group,...optimum(remaining.filter(x=>!group.includes(x)))];
-  if(!answer || trial.length<answer.length || (trial.length===answer.length && group.length>answer[0].length))answer=trial;
- }
- return answer;
-}
 function setScenario(id){
  scene=id;cfg=cases[id];keys=Object.keys(cfg.edges);
  state=sessions[id]??={pending:[],log:[],shown:false};
  pairs=keys.flatMap((x,i)=>keys.slice(i+1).filter(y=>reason(x,y)).map(y=>[x,y]));
- best=optimum(keys);
  document.body.dataset.scene=id;
  $$('[data-page]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.page===id)));
  const [setting,question]=cfg.title.split('，');
@@ -1172,8 +1316,8 @@ function conflictGraph(){
   edges.push(segment(x,y,'link '+lineState));
   hits.push(segment(x,y,'touch','data-pair="'+pair+'"'));
   const [px,py]=mid(x,y);
-  const shift='clamp(38px,5.1cqw,44px)';
-  text.push('<button class="pair '+lineState+'" data-pair="'+pair+'" style="--x:'+px+'%;--y:calc('+py+'% + '+shift+')" aria-label="'+a+' 和 '+b+' '+reason(a,b)+'">'+reason(a,b).replace('共用 ','<span class="long">共用 </span>')+'</button>');
+  const shift='var(--pair-gap,38px)';
+  text.push('<button class="pair '+lineState+'" data-pair="'+pair+'" style="--x:'+px+'%;--y:calc('+py+'% + '+shift+')" aria-label="'+a+' 和 '+b+' '+reason(a,b)+'">'+reason(a,b).replace('共用 ','<span class="long">共用 </span>').replace(cfg.resource,'<span class="resource-kind">'+cfg.resource+'</span>')+'</button>');
  });
  const dots=Object.keys(coords).map(k=>{
   const s=statusOf(k),mark=taskMark(s);
@@ -1260,13 +1404,17 @@ function toggle(k){
 function confirmStep(){
  if(!state.pending.length||isFinished())return;
  state.log.push([...state.pending]);state.pending=[];draw();
+ if(isFinished()&&!state.counted){
+  state.counted=true;
+  document.dispatchEvent(new CustomEvent('schedule:finished',{detail:{scene,steps:state.log.length}}));
+ }
 }
 function undo(){
  if(!state.log.length)return;
  state.pending=state.log.pop();draw();
 }
 function reset(){
- state.pending=[];state.log=[];draw();
+ state.pending=[];state.log=[];state.counted=false;draw();
 }
 function openModal(title,content,symbol='bulb'){
  $('#m-title').innerHTML=icon(symbol)+title;
@@ -1281,26 +1429,6 @@ function showRules(){
   '<li>每步至少选一项任务。上图的边和冲突图的点按步骤着色，同一步用同一种颜色。点击“确认本步”后，颜色保留，并加上对勾。每步用时 '+duration(1)+'。</li>'+
   '<li>“撤销”会放弃本步未确认的选择，回到上一步重新选择。“重置”仅清空当前场景。</li></ol>'+
   '<div class="key">键盘操作　按字母键选择任务，按 Enter 确认本步，按 Ctrl / ⌘ + Z 撤销。</div>','help');
-}
-function plan(rowset,start=1){
- return '<div class="plan">'+rowset.map((row,i)=>'<div>'+label(start+i)+tags(row,start+i)+'</div>').join(icon('next'))+'</div>';
-}
-function showBest(){
- let html='<h3>最快用 '+best.length+' 步完成，共 <strong>'+duration(best.length)+'</strong></h3>'+plan(best)+'<p>'+cfg.proof+'</p>';
- const left=keys.filter(k=>!previous(k));
- if(state.log.length && !isFinished()){
-  const follow=optimum(left);
-  html+='<h3>保留已确认的 '+state.log.length+' 步，最快还需 '+follow.length+' 步</h3>'+plan(follow,state.log.length+1);
-  const total=state.log.length+follow.length;
-  const why=left.length===2&&reason(...left)?left.join(' 和 ')+' '+reason(...left)+'，要分开安排。':'';
-  html+='<p>'+why+'按此方案共需 '+duration(total)+'。</p>';
- }else{
-  const first=scene==='wireless'?'第一个时隙':'第一分钟';
-  html+='<h3>如果'+first+'先选 A 和 D 呢？</h3>'+plan([['A','D'],['B'],['C']])+'<p>B 和 C '+reason('B','C')+'，只能分开安排，因此需要 '+duration(3)+'。</p>';
- }
- html+='<button id="return" class="primary">返回调度</button>';
- openModal('最优方案',html,'trophy');
- $('#return').onclick=()=>$('#modal').close();
 }
 function advance(event){
  if(!isFinished())confirmStep();
@@ -1341,7 +1469,6 @@ $('#show').onclick=()=>{
   if(offset>0)window.scrollBy(0,offset);
  }
 };
-$('#best').onclick=showBest;
 $('#rules').onclick=showRules;
 $('#close-dialog').onclick=()=>$('#modal').close();
 $('#modal').addEventListener('click',e=>{
@@ -1441,9 +1568,16 @@ function buildDashboard(id,room){
   '<h3>扫码加入课堂</h3><div class="invite-line"><input type="text" readonly id="room-url" aria-label="学生链接"><button id="copy-room" aria-label="复制学生链接" title="复制学生链接">'+icon('copy')+'</button></div>'+
   '<div id="copy-state" role="status"></div></section>'+
   '<section class="distribution" aria-label="完成情况"><div class="class-totals"><span>已参与 <b id="total-people">0</b> 人</span><span>已完成 <b id="total-done">0</b> 人</span></div>'+
-  '<div class="class-bars">'+names.map((key,i)=>'<div class="class-bar" data-bin="'+key+'"><div><span>'+captions[i]+'</span><span><b id="bin-'+key+'">0</b> 人</span></div><div class="track"><i></i></div></div>').join('')+'</div></section></div>'+
+  '<button id="reveal-bars" aria-expanded="false" aria-controls="dashboard-bars">'+icon('stats')+'统计结果<span class="fold-label" aria-hidden="true"></span>'+icon('next')+'</button>'+
+  '<div class="class-bars" id="dashboard-bars" hidden>'+names.map((key,i)=>'<div class="class-bar" data-bin="'+key+'"><div><span>'+captions[i]+'</span><span><b id="bin-'+key+'">0</b> 人</span></div><div class="track"><i></i></div></div>').join('')+'</div></section></div>'+
   '<div class="stats-bottom"><p>按加入课堂的浏览器计数，只记首次完成。<br>教师演示不计入人数。</p><button id="clear-stats">'+icon('reset')+'重置统计</button></div>'+
   '<div id="reset-panel" hidden><p id="reset-note"></p><div><button id="cancel-clear">取消</button><button id="confirm-clear">确认重置</button></div></div>');
+ const reveal=$('#reveal-bars');
+ reveal.onclick=()=>{
+  const bars=$('#dashboard-bars');
+  bars.hidden=!bars.hidden;
+  reveal.setAttribute('aria-expanded',String(!bars.hidden));
+ };
  const link=new URL(teachingHost?location.pathname:'/',location.origin);
  link.searchParams.set('join',room);
  const field=$('#room-url');
@@ -1469,6 +1603,7 @@ function buildDashboard(id,room){
  catch{$('#room-qr').textContent='请复制下方链接发给学生'}
 }
 function renderStats(stats){
+ displayClass(stats);
  let total=0;
  for(const k of names)total+=stats.counts[k];
  $('#round-name').textContent=' · 第 '+stats.epoch+' 轮';
@@ -1482,29 +1617,123 @@ function renderStats(stats){
  $('#teacher-state').textContent='实时更新';
  $('#teacher-state').className='live-state synced';
 }
+// 课堂汇总与二维码使用同一课堂。学生和本地单机只显示本页练习次数。
+const results=$('#results'), resultBars=$('#result-bars'), resultTitle=$('#result-title');
+const resultState=$('#result-state'), inviteBtn=$('#result-invite');
+const singlePage=location.protocol==='file:'||(!teachingHost&&location.hostname.endsWith('.github.io'));
+const privatePractice=roomFromLink!==null||singlePage;
+const practice={warehouse:[0,0,0],wireless:[0,0,0]};
+let summaryTimer,summaryScene=scene,summaryGeneration=0;
+const teachers=new Map();
+function loadTeacher(id){
+ if(teachers.has(id))return teachers.get(id);
+ const request=(async()=>{
+  const key='teacher:'+id;
+  if(!save('check',1))throw {code:'storage'};
+  forget('check');
+  let data=read(key);
+  if(roomPattern.test(data?.room)&&ownerPattern.test(data?.owner)){
+   try{return {...data,stats:await post(data.room,'stats',{owner:data.owner})}}
+   catch(e){if(e.code!==404)throw e}
+  }
+  data=await post(null,'create',{scene:id});
+  if(!save(key,data))throw {code:'storage'};
+  return {...data,stats:await post(data.room,'stats',{owner:data.owner})};
+ })().finally(()=>teachers.delete(id));
+ teachers.set(id,request);
+ return request;
+}
+function showDistribution(values,unit){
+ const total=values.reduce((sum,n)=>sum+n,0);
+ if(!resultBars.childElementCount){
+  resultBars.innerHTML=values.map((_,i)=>'<div class="summary-row"><span>'+captions[i]+'</span><div class="track"><i></i></div><span><b></b> '+unit+'</span></div>').join('');
+ }
+ values.forEach((n,i)=>{
+  const row=resultBars.children[i];
+  row.querySelector('b').textContent=n;
+  row.querySelector('i').style.width=(total?n*100/total:0)+'%';
+ });
+ return total;
+}
+function displayClass(data){
+ if(!results.open||privatePractice||data.scene!==scene)return;
+ const total=showDistribution(names.map(k=>data.counts[k]),'人');
+ resultTitle.textContent='第 '+data.epoch+' 轮 · 已完成 '+(total-data.counts.unfinished)+' / '+total+' 人';
+ resultState.textContent='实时更新';
+ resultState.className='synced';
+ inviteBtn.hidden=false;
+}
+function displayPractice(){
+ const n=showDistribution(practice[scene],'次');
+ resultTitle.textContent='本页个人练习';
+ resultState.textContent='完成 '+n+' 次';
+}
+function stopSummary(){
+ clearTimeout(summaryTimer);
+ summaryGeneration++;
+}
+function refreshSummary(){
+ stopSummary();
+ if(!results.open)return;
+ if(privatePractice){displayPractice();return}
+ if(modal.open||document.hidden)return;
+ const token=summaryGeneration,id=scene;
+ const active=()=>token===summaryGeneration&&results.open&&scene===id&&!modal.open&&!document.hidden;
+ if(!resultBars.childElementCount){
+  resultTitle.textContent=titles[id];
+  resultState.textContent='正在连接…';
+  resultState.className='';
+ }
+ const poll=async()=>{
+  if(!active())return;
+  try{
+   const reply=await loadTeacher(id);
+   if(!active())return;
+   displayClass(reply.stats);
+  }catch(e){
+   if(!active())return;
+   resultState.textContent=e.code==='storage'?'请允许本地存储':'连接中断，正在重试';
+   resultState.className='warning';
+   if(e.code==='storage')return;
+  }
+  if(active())summaryTimer=setTimeout(poll,2200);
+ };
+ poll();
+}
+results.addEventListener('toggle',refreshSummary);
+inviteBtn.onclick=openTeacher;
+modal.addEventListener('close',refreshSummary);
+document.addEventListener('visibilitychange',refreshSummary);
+document.addEventListener('schedule:finished',e=>{
+ if(!privatePractice)return;
+ const {scene:id,steps}=e.detail;
+ practice[id][steps-2]++;
+ if(results.open)displayPractice();
+});
+document.addEventListener('schedule:changed',()=>{
+ if(summaryScene===scene)return;
+ summaryScene=scene;
+ stopSummary();
+ results.open=false;
+ resultBars.replaceChildren();
+ resultState.textContent=resultTitle.textContent='';
+ inviteBtn.hidden=true;
+});
 async function openTeacher(){
  if(ctrlLock||roomFromLink!==null)return;
- if(location.protocol==='file:'||(!teachingHost&&location.hostname.endsWith('.github.io'))){
+ if(singlePage){
   teacherInfo('当前是单机练习页。请在电脑上启动配套的局域网课堂，或打开部署到 Cloudflare 的课堂网址，再点“课堂统计”显示学生二维码。',true);return;
  }
  ctrlLock=true;
- const id=scene, key='teacher:'+id, view=++teacherView;
+ stopSummary();
+ const id=scene,view=++teacherView;
  const active=()=>modal.open&&teacherView===view;
  clearTimeout(pollTimer);
  stageDialog('notice','课堂统计','<p class="connecting" role="status">正在连接'+titles[id]+'课堂…</p>');
- let roomData=read(key),stats;
+ let roomData,stats;
  try{
-  if(!save('check',1))throw {code:'storage'};
-  forget('check');
-  if(roomPattern.test(roomData?.room)&&ownerPattern.test(roomData?.owner)){
-   try{stats=await post(roomData.room,'stats',{owner:roomData.owner})}
-   catch(e){if(e.code!==404)throw e;roomData=null}
-  }else roomData=null;
-  if(!roomData){
-   roomData=await post(null,'create',{scene:id});
-   if(!save(key,roomData))throw {code:'storage'};
-   stats=await post(roomData.room,'stats',{owner:roomData.owner});
-  }
+  roomData=await loadTeacher(id);
+  stats=roomData.stats;
   if(!active())return;
  }catch(e){
   if(active())teacherInfo(e.code==='storage'?'请允许浏览器存储本地数据，以便再次打开同一课堂。':
