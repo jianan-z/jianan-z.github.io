@@ -49,7 +49,7 @@ h1{font-size:clamp(26px,2.38vw,38px);font-weight:720;line-height:1.4;letter-spac
 .intro p{font-size:clamp(16px,1.25vw,20px);line-height:1.68;margin-top:11px;color:#516480}
 .intro b{font-weight:680;color:var(--blue)}
 .art{width:39%;height:100%;position:absolute;right:-.1%;top:2%;pointer-events:none}
-body:not([data-scene=wireless]) .wireless-art,body[data-scene=wireless] .warehouse-art{display:none}
+body[data-scene=warehouse] .wireless-art,body:not([data-scene=warehouse]) .warehouse-art{display:none}
 .workspace{display:grid;grid-template-columns:minmax(0,2.07fr) minmax(340px,1fr);gap:var(--gap);padding-bottom:clamp(20px,4vh,52px)}
 .card{border:1px solid #e0e8f5;box-shadow:0 5px 18px rgba(48,76,131,.045),0 1px 3px rgba(48,76,131,.04);border-radius:21px;background:#fff}
 .board{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1.24fr 1fr;min-height:clamp(540px,calc(95vh - var(--bar) - var(--hero)),760px);overflow:hidden}
@@ -61,11 +61,12 @@ h2{font-size:clamp(19px,1.42vw,23px);font-weight:680;line-height:1.4;gap:10px;le
 h2 .ico{color:var(--blue);width:1.16em;height:1.16em;stroke-width:2}
 .legend{gap:clamp(13px,1.55vw,28px);font-size:clamp(13px,1vw,16px);color:#53637e}
 .legend span{gap:7px;white-space:nowrap}
-/* 任务最多分四步完成。图例、两张图和记录共用同一套步序颜色。 */
+/* 任务最多分五步完成。图例、两张图和记录共用同一套步序颜色。 */
 [data-step="1"]{--step-color:var(--blue);--tint:#dce8ff}
 [data-step="2"]{--step-color:#be5706;--tint:#ffead3}
 [data-step="3"]{--step-color:#008169;--tint:#d1f4ea}
 [data-step="4"]{--step-color:#8044cc;--tint:#ede2ff}
+[data-step="5"]{--step-color:#ab397c;--tint:#fae0ee}
 .legend i{width:22px;height:4px;border-radius:3px;background:var(--step-color,#92a8ca)}
 .legend .conflict-key i{background:linear-gradient(90deg,var(--red) 0 40%,transparent 40% 60%,var(--red) 60%)}
 .legend .ico{color:#536780;stroke-width:2.25}
@@ -419,7 +420,7 @@ dialog .primary{width:100%;margin-top:22px}
 }
 
 
-/* 两种场景沿用相同的边、节点和点击区域。 */
+/* 图中的任务边、节点和点击区域。 */
 .board{grid-template-rows:1.52fr 1fr}
 #resources{margin-top:clamp(42px,5.8vh,72px);margin-bottom:3px;min-height:130px;--bot:clamp(76px,min(12cqw,10.5vh),120px)}
 #conflicts{min-height:120px;margin-top:4px}
@@ -672,6 +673,96 @@ dialog .primary{width:100%;margin-top:22px}
  .direction{transform:translateY(-50%)}
 }
 
+/* 三个场景在小屏占满一排，每个标签都有完整的点击区域。 */
+nav button{white-space:nowrap}
+@media (min-width:701px) and (max-width:1020px){
+ nav{gap:clamp(6px,1.4vw,14px)}
+ nav button{padding-inline:4px;gap:5px}
+ .bar .tools{gap:10px}
+}
+@media(max-width:700px) and (min-height:541px),(max-width:649px){
+ .bar nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;padding:0}
+ .bar nav button{font-size:clamp(13px,3.75vw,16px);padding-inline:0;gap:5px}
+ .bar nav button[aria-pressed=true]::after{left:8%;right:8%}
+}
+@media(max-width:349px),(min-width:650px) and (max-width:760px) and (max-height:540px){
+ .bar nav .ico{display:none}
+}
+@media(min-width:650px) and (max-width:960px) and (max-height:540px){
+ .bar nav{gap:8px}
+ .bar .tools{gap:9px}
+}
+.board .task .step-id{left:50%}
+/* E 的弧顶和冲突图中的两组三角形保留相互独立的触摸区域。 */
+body[data-scene=wireless2] .board:not(.collapsed){grid-template-rows:auto auto}
+body[data-scene=wireless2] .board #resources{
+ margin:8px 0 5px;min-height:clamp(214px,26vh,292px);
+}
+body[data-scene=wireless2] .board #conflicts{min-height:clamp(175px,21vh,246px);margin-top:0}
+body[data-scene=wireless2] .board .station>.ico{
+ width:clamp(26px,4.8cqw,42px);height:clamp(26px,4.8cqw,42px);bottom:calc(100% + 6px)
+}
+body[data-scene=wireless2] .board .pair{
+ background:#fff;padding:2px 6px;color:#526888;line-height:1.35;font-size:clamp(12px,1.7cqw,15px);
+}
+body[data-scene=wireless2] .board .pair.active{color:#c5293e;background:#fff1f3}
+body[data-scene=wireless2] .board .pair:hover{color:#b72e3d;background:#fff1f3}
+body[data-scene=wireless2] .pair::before{content:"";position:absolute;inset:-8px -4px}
+body[data-scene=wireless2] .step-id{top:calc(100% + 16px)}
+@container(max-width:640px){
+ .board .pair.compact .resource-kind{display:none}
+}
+@media(min-width:901px) and (max-height:810px){
+ body[data-scene=wireless2] .board .station>.ico{width:32px;height:32px}
+ body[data-scene=wireless2] .board #resources{min-height:206px}
+ body[data-scene=wireless2] .board #conflicts{min-height:166px}
+ body[data-scene=wireless2] .board:not(.collapsed) .physical{padding-block:13px}
+ body[data-scene=wireless2] .board:not(.collapsed) .relation{padding-block:4px 8px}
+}
+@media(max-width:900px){
+ body[data-scene=wireless2] .board #resources{min-height:200px}
+ body[data-scene=wireless2] .board #conflicts{min-height:156px}
+}
+@media(max-width:700px),(max-width:960px) and (max-height:540px){
+ body[data-scene=wireless2] .board #resources{height:clamp(178px,40vw,212px);min-height:0;margin:5px 0 7px}
+ body[data-scene=wireless2] .board #conflicts{height:clamp(144px,35vw,164px);min-height:0}
+ body[data-scene=wireless2] .board .pair{font-size:12px;padding:1px 3px}
+ body[data-scene=wireless2] .board .station>.ico{width:clamp(20px,5.7vw,28px);height:clamp(20px,5.7vw,28px)}
+ body[data-scene=wireless2] .board .step-id{top:calc(100% + 13px);font-size:11px}
+ body[data-scene=wireless2] .board .task{margin-top:0}
+ .complete[data-scene=wireless2] .legend{gap:8px}
+}
+@container(max-width:430px){
+ body[data-scene=wireless2] .board .task:not([data-key=E]){
+  margin-top:calc(-1 * clamp(31px,9.6cqw,40px));
+ }
+ body[data-scene=wireless2] .board .task:not([data-key=E]) .step-id{top:calc(100% + 40px)}
+ body[data-scene=wireless2] .board .task:not([data-key=E])>.ico{right:-3px;top:-5px}
+ body[data-scene=wireless2] .board .pair{font-size:11px}
+}
+@media(max-width:360px){
+ .complete[data-scene=wireless2] .legend{gap:4px}
+}
+
+body:not([data-scene=wireless2]) .extra-link{display:none}
+@media(max-width:500px){
+ body[data-scene=wireless2] .board .task:not([data-key=E]){margin-top:calc(-1 * clamp(31px,9.6cqw,40px))}
+ body[data-scene=wireless2] .board .task:not([data-key=E]) .step-id{top:calc(100% + 40px)}
+}
+@media(min-width:961px),(min-width:901px) and (min-height:541px){
+ .intro>div{max-width:61%}
+ .intro p{text-wrap:balance}
+}
+@media(max-width:900px){.intro p{text-wrap:pretty}}
+/* 弧线和直线只在接入点处相交。避免弧线两端的透明热区盖住 A、B、C。 */
+#resources path.touch[data-key="E"]{clip-path:inset(8% -50% -50%) fill-box}
+@supports not (width:1cqw){
+ .board .pair.compact .resource-kind{display:none}
+ @media(max-width:500px){
+  body[data-scene=wireless2] .board .task:not([data-key=E]){margin-top:-34px}
+ }
+}
+
 
 /* 课堂入口和学生状态 */
 #statistics{color:var(--blue);height:42px;font-weight:630}
@@ -868,7 +959,8 @@ dialog .primary{width:100%;margin-top:22px}
   </div>
   <nav aria-label="调度场景">
    <button data-page="warehouse" aria-pressed="true"><svg class="ico"><use href="#i-box-icon"/></svg>仓库搬运</button>
-   <button data-page="wireless" aria-pressed="false"><svg class="ico"><use href="#i-wireless"/></svg>无线传输</button>
+   <button data-page="wireless" aria-pressed="false"><svg class="ico"><use href="#i-wireless"/></svg>无线传输1</button>
+   <button data-page="wireless2" aria-pressed="false"><svg class="ico"><use href="#i-wireless"/></svg>无线传输2</button>
   </nav>
   <div class="tools">
    <button id="statistics" aria-haspopup="dialog" aria-label="课堂统计"><svg class="ico"><use href="#i-stats"/></svg><span><span class="tool-prefix">课堂</span>统计</span></button>
@@ -1035,6 +1127,7 @@ dialog .primary{width:100%;margin-top:22px}
    </g>
   </defs>
   <path d="M42 118 116 85 230 126 344 85 418 118" fill="none" stroke="#7daafd" stroke-linecap="round" stroke-width="3" stroke-dasharray="6 7"/>
+  <path class="extra-link" d="M40 117 C50 169 175 170 230 126" stroke="#457efd" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 7" fill="none"/>
   <g opacity=".86">
    <use xlink:href="#access-point" transform="translate(40 117)scale(.46)"/>
    <use xlink:href="#access-point" transform="translate(420 117)scale(-.46 .46)"/>
@@ -1185,12 +1278,13 @@ const $=s=>document.querySelector(s);
 const $$=s=>Array.from(document.querySelectorAll(s));
 const icon=name=>'<svg class="ico" aria-hidden="true"><use href="#i-'+name+'"/></svg>';
 const join=keys=>keys.join('、');
-// 两个场景共用同一条链。每条边只需执行一次。
+// 三个场景共享 A–D。第二个无线场景另外包含 E，任务冲突由端点自动推导。
 const chain={
  nodes:[[6,50],[28,50],[50,50],[72,50],[94,50]],
  edges:{A:[1,2],B:[2,3],C:[3,4],D:[4,5]},
  layout:{A:[17,43],B:[39,43],C:[61,43],D:[83,43]}
 };
+const wirelessRule='每条链路传输一次，占用 <b>1 个时隙</b>。同一时隙内，每个接入点最多参与一次传输。';
 const cases={
  warehouse:{
   title:'五台机器人传递四箱货，最快要几分钟？',
@@ -1200,16 +1294,26 @@ const cases={
  },
  wireless:{
   title:'四条链路传完数据，最少要几个时隙？',
-  rule:'每条链路传输一次，占用 <b>1 个时隙</b>。同一时隙内，每个接入点最多参与一次传输。',
+  rule:wirelessRule,
   ...chain, resource:'接入点',
   extra:'5 个 Wi-Fi 接入点按顺序相连，4 条链路各有一份独立的数据要传。所有链路都已就绪，只考虑共用接入点引起的冲突。'
+ },
+ wireless2:{
+  title:'五条链路传完数据，最少要几个时隙？',
+  rule:'新增链路 <b>E（1–3）</b>。每条链路占一个时隙，共用接入点的链路不能同时传输。',
+  resource:'接入点',
+  nodes:chain.nodes.map(([x])=>[x,32]),
+  edges:{...chain.edges,E:[1,3]},
+  layout:{A:[7,50],B:[31,19],C:[56,50],D:[91,50],E:[31,81]},
+  extra:'1 号和 3 号接入点之间新增了链路 E。五条链路都已就绪，每次传输占用一个时隙。两条链路只要共用接入点，就不能在同一时隙传输。'
  }
 };
 const sessions={};
+const isWireless=()=>scene!=='warehouse';
 let scene, cfg, keys, state, pairs;
-const label=n=>scene==='wireless'?'时隙 '+n:'第 '+n+' 分钟';
-const duration=n=>n+(scene==='wireless'?' 个时隙':' 分钟');
-const roundName=()=>scene==='wireless'?'同一时隙':'同一分钟';
+const label=n=>isWireless()?'时隙 '+n:'第 '+n+' 分钟';
+const duration=n=>n+(isWireless()?' 个时隙':' 分钟');
+const roundName=()=>isWireless()?'同一时隙':'同一分钟';
 function reason(x,y){
  if(x===y) return '';
  const n=cfg.edges[x].find(z=>cfg.edges[y].includes(z));
@@ -1251,9 +1355,9 @@ function setScenario(id){
  premise.textContent=setting+'，';
  $('#question').replaceChildren(premise,document.createElement('wbr'),question);
  $('#rule').innerHTML=cfg.rule;
- $('#graph-name').textContent=scene==='wireless'?'无线网络':'交接图';
- $('.physical h2 use').setAttribute('href',scene==='wireless'?'#i-wireless':'#i-route');
- $('#detail').textContent=scene==='wireless'?'相连的链路不能同时传输':'共用机器人的任务不能同时执行';
+ $('#graph-name').textContent=isWireless()?'无线网络':'交接图';
+ $('.physical h2 use').setAttribute('href',isWireless()?'#i-wireless':'#i-route');
+ $('#detail').textContent=isWireless()?'共用接入点的链路不能同时传输':'共用机器人的任务不能同时执行';
  draw();
 }
 const pos=([x,y])=>'style="--x:'+x+'%;--y:'+y+'%"';
@@ -1265,7 +1369,7 @@ const mid=([x,y],[a,b])=>[(x+a)/2,(y+b)/2];
 function common(k){
  const s=statusOf(k);
  const [from,to]=cfg.edges[k];
- const action=scene==='wireless'?'链路 '+k+'，接入点 '+from+' 和 '+to:'任务 '+k+'，'+from+' 号递给 '+to+' 号';
+ const action=isWireless()?'链路 '+k+'，接入点 '+from+' 和 '+to:'任务 '+k+'，'+from+' 号递给 '+to+' 号';
  const n=stepFor(k);
  const description=action+'，'+(s==='blocked'?explain(k):s==='done'?label(n)+'已完成':s==='selected'?label(n)+'已选，再次点击可取消':descriptions[s]);
  return 'data-key="'+k+'"'+stepAttr(n)+' aria-pressed="'+(s==='selected')+'" aria-label="'+description+'" title="'+description+'"';
@@ -1273,16 +1377,24 @@ function common(k){
 function taskMark(s){
  return s==='blocked'?icon('close'):s==='done'?icon('check'):'';
 }
+// 用同一条弧线绘制链路和触摸区域。保持 A–D 的位置顺序，弧线绕过接入点 2。
+function bypass(a,b,classes,attr){
+ const x=a[0], y=a[1], z=b[0], bottom=76;
+ const control=y+(bottom-y)*4/3;
+ return '<svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none" overflow="visible"><path class="'+classes+'" d="M'+x+' '+y+' C'+x+' '+control+' '+z+' '+control+' '+z+' '+y+'" vector-effect="non-scaling-stroke" fill="none" '+attr+'/></svg>';
+}
 function resourceGraph(){
  const edges=[],hits=[],buttons=[];
  keys.forEach(k=>{
   const s=statusOf(k), [a,b]=cfg.edges[k].map(n=>cfg.nodes[n-1]);
-  edges.push(segment(a,b,'line '+s,'data-line="'+k+'"'+stepAttr(stepFor(k))));
-  hits.push(segment(a,b,'touch '+s,'data-key="'+k+'"'));
+  const curved=scene==='wireless2'&&k==='E', connect=curved?bypass:segment;
+  const point=curved?[mid(a,b)[0],76]:mid(a,b);
+  edges.push(connect(a,b,'line '+s,'data-line="'+k+'"'+stepAttr(stepFor(k))));
+  hits.push(connect(a,b,'touch '+s,'data-key="'+k+'"'));
   const mark=taskMark(s);
   const info=s==='done'?'<span class="step-id">'+label(previous(k))+'</span>':'';
   const parcel=scene==='warehouse'&&s==='selected'?'<svg class="parcel" aria-hidden="true" viewBox="-2 -17 79 71"><use href="#box"/></svg>':'';
-  buttons.push('<button class="task '+s+'" '+pos(mid(a,b))+' '+common(k)+'>'+parcel+k+mark+info+'</button>');
+  buttons.push('<button class="task '+s+'" '+pos(point)+' '+common(k)+'>'+parcel+k+mark+info+'</button>');
  });
  const nodes=cfg.nodes.map((xy,i)=>{
   const id=i+1;
@@ -1292,7 +1404,7 @@ function resourceGraph(){
   const face=receiving||(!active&&id===5)?'left':'right';
   const figure='<svg class="humanoid '+face+'" aria-hidden="true" viewBox="-45 0 90 151"><use href="#'+(active?'handoff':'stand')+'"/></svg>';
   const arrow=i?'<i aria-hidden="true" class="direction '+statusOf(keys[i-1])+'"'+stepAttr(stepFor(keys[i-1]))+'></i>':'';
-  const drawing=scene==='wireless'?icon('wireless'):figure+arrow;
+  const drawing=isWireless()?icon('wireless'):figure+arrow;
   const title=id+' 号'+cfg.resource+(active?(scene==='warehouse'?'正在'+role:'已占用'):'');
   return '<span class="station '+(active?'busy':'')+'"'+stepAttr(active?stepFor(active):0)+' '+pos(xy)+' aria-label="'+title+'" title="'+title+'" data-role="'+(scene==='warehouse'?role:'')+'">'+drawing+id+'</span>';
  });
@@ -1316,6 +1428,12 @@ function conflictGraph(){
   edges.push(segment(x,y,'link '+lineState));
   hits.push(segment(x,y,'touch','data-pair="'+pair+'"'));
   const [px,py]=mid(x,y);
+  if(scene==='wireless2'){
+   const n=cfg.edges[a].find(v=>cfg.edges[b].includes(v));
+   const description=a+' 和 '+b+' '+reason(a,b);
+   text.push('<button class="pair compact '+lineState+'" data-pair="'+pair+'" '+pos([px,py])+' aria-label="'+description+'" title="'+description+'">'+n+' 号<span class="resource-kind">接入点</span></button>');
+   return;
+  }
   const shift='var(--pair-gap,38px)';
   text.push('<button class="pair '+lineState+'" data-pair="'+pair+'" style="--x:'+px+'%;--y:calc('+py+'% + '+shift+')" aria-label="'+a+' 和 '+b+' '+reason(a,b)+'">'+reason(a,b).replace('共用 ','<span class="long">共用 </span>').replace(cfg.resource,'<span class="resource-kind">'+cfg.resource+'</span>')+'</button>');
  });
@@ -1336,7 +1454,8 @@ function feedback(){
   return inform('全部完成，共用 <b>'+t+' 步</b>，用时 <b>'+duration(t)+'</b>。','success','ok');
  }
  if(!state.pending.length){
-  if(!state.log.length) return inform('点击<b>'+(scene==='wireless'?'链路':'任务边')+'或字母</b>查看冲突，再点一次取消选择。');
+  if(!state.log.length&&scene==='wireless2')return inform('点击<b>链路或字母</b>，选出同一时隙可以传输的链路。');
+  if(!state.log.length) return inform('点击<b>'+(isWireless()?'链路':'任务边')+'或字母</b>查看冲突，再点一次取消选择。');
   const left=keys.filter(k=>!previous(k));
   if(left.length===2) {
    const r=reason(...left);
@@ -1422,7 +1541,7 @@ function openModal(title,content,symbol='bulb'){
  $('#modal').showModal();
 }
 function showRules(){
- const e=scene==='wireless'?'传输任务':'从左向右的交接任务';
+ const e=isWireless()?'传输任务':'从左向右的交接任务';
  openModal('调度规则','<h3>'+cfg.title+'</h3><p>'+cfg.extra+'</p><p>'+cfg.rule+'</p>'+
   '<ol class="rules"><li>上图的数字表示'+cfg.resource+'，每条边代表一项'+e+'。点击边或字母选中任务，点击已选任务可取消。</li>'+
   '<li>红色虚线表示本步不能选的任务。点击它可查看原因。点“展开”查看冲突图，每个点代表一项任务，两点相连表示它们不能同时执行。</li>'+
@@ -1511,7 +1630,7 @@ setScenario('warehouse');
 // 教师页和学生页共用调度界面。学生链接只含房间编号。
 (()=>{
 'use strict';
-const titles={warehouse:'仓库搬运',wireless:'无线传输'};
+const titles={warehouse:'仓库搬运',wireless:'无线传输1',wireless2:'无线传输2'};
 const modal=$('#modal');
 const roomFromLink=new URLSearchParams(location.search).get('join');
 const teachingHost=location.origin==='https://jianan-z.github.io';
@@ -1521,8 +1640,8 @@ const mainLesson='https://jianan-z.github.io/teaching/network/scheduling.html';
 const storageKey=s=>'netclass:v1:'+s;
 const roomPattern=/^[0-9a-f]{32}$/;
 const ownerPattern=/^[0-9a-f]{64}$/;
-const names=['2','3','4','unfinished'];
-const captions=['2 步完成','3 步完成','4 步完成','未完成'];
+const bins=id=>id==='wireless2'?['3','4','5','unfinished']:['2','3','4','unfinished'];
+const caption=key=>key==='unfinished'?'未完成':key+' 步完成';
 const randomId=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
 const read=k=>{try{return JSON.parse(localStorage.getItem(storageKey(k)))}catch{return null}};
 function save(k,value){
@@ -1571,7 +1690,7 @@ function buildDashboard(id,room,fixed,viewer){
   '<div id="copy-state" role="status"></div></section>'+
   '<section class="distribution" aria-label="完成情况"><div class="class-totals"><span>已参与 <b id="total-people">0</b> 人</span><span>已完成 <b id="total-done">0</b> 人</span></div>'+
   '<button id="reveal-bars" aria-expanded="false" aria-controls="dashboard-bars">'+icon('stats')+'统计结果<span class="fold-label" aria-hidden="true"></span>'+icon('next')+'</button>'+
-  '<div class="class-bars" id="dashboard-bars" hidden>'+names.map((key,i)=>'<div class="class-bar" data-bin="'+key+'"><div><span>'+captions[i]+'</span><span><b id="bin-'+key+'">0</b> 人</span></div><div class="track"><i></i></div></div>').join('')+'</div></section></div>'+
+  '<div class="class-bars" id="dashboard-bars" hidden>'+bins(id).map(key=>'<div class="class-bar" data-bin="'+key+'"><div><span>'+caption(key)+'</span><span><b id="bin-'+key+'">0</b> 人</span></div><div class="track"><i></i></div></div>').join('')+'</div></section></div>'+
   '<div class="stats-bottom"><p>按加入课堂的浏览器计数，只记首次完成。<br>教师演示不计入人数。</p><button id="clear-stats">'+icon('reset')+'重置统计</button></div>'+
   '<div id="reset-panel" hidden><p id="reset-note"></p><div><button id="cancel-clear">取消</button><button id="confirm-clear">确认重置</button></div></div>');
  const reveal=$('#reveal-bars');
@@ -1581,7 +1700,6 @@ function buildDashboard(id,room,fixed,viewer){
   reveal.setAttribute('aria-expanded',String(!bars.hidden));
  };
  const link=fixed?new URL(mainLesson):new URL(location.pathname,location.origin);
- if(fixed)$('.invite h3').textContent='扫码加入课堂 · 固定码';
  link.searchParams.set('join',room);
  const field=$('#room-url');
  field.value=link.href;
@@ -1616,6 +1734,7 @@ function buildDashboard(id,room,fixed,viewer){
 }
 function renderStats(stats){
  displayClass(stats);
+ const names=bins(stats.scene);
  let total=0;
  for(const k of names)total+=stats.counts[k];
  $('#round-name').textContent=' · 第 '+stats.epoch+' 轮';
@@ -1634,7 +1753,7 @@ const results=$('#results'), resultBars=$('#result-bars'), resultTitle=$('#resul
 const resultState=$('#result-state'), inviteBtn=$('#result-invite');
 const singlePage=location.protocol==='file:'||(!teachingHost&&location.hostname.endsWith('.github.io'));
 const privatePractice=singlePage&&!studentPage;
-const practice={warehouse:[0,0,0],wireless:[0,0,0]};
+const practice=Object.fromEntries(Object.keys(cases).map(id=>[id,{}]));
 let summaryTimer,summaryScene=scene,summaryGeneration=0;
 const teachers=new Map();
 function loadTeacher(id){
@@ -1642,7 +1761,9 @@ function loadTeacher(id){
  const request=(async()=>{
   const key='teacher:'+id;
   let data=read(key);
-  const owner=ownerPattern.test(data?.owner)?data.owner:undefined;
+  // 两个线上无线课堂沿用同一教师权限。局域网自建课堂保留独立的管理凭据。
+  const fixedKey=id==='wireless2'?read('teacher:wireless'):data;
+  const owner=ownerPattern.test(fixedKey?.owner)?fixedKey.owner:undefined;
   const fixed=await post(null,'fixed',{scene:id,owner});
   if(fixed.fixed){
    if(fixed.scene!==id||!roomPattern.test(fixed.room))throw new Error('课堂配置错误');
@@ -1661,10 +1782,12 @@ function loadTeacher(id){
  teachers.set(id,request);
  return request;
 }
-function showDistribution(values,unit){
+function showDistribution(counts,unit){
+ const keys=bins(scene).filter(k=>unit==='人'||k!=='unfinished');
+ const values=keys.map(key=>counts[key]||0);
  const total=values.reduce((sum,n)=>sum+n,0);
  if(!resultBars.childElementCount){
-  resultBars.innerHTML=values.map((_,i)=>'<div class="summary-row"><span>'+captions[i]+'</span><div class="track"><i></i></div><span><b></b> '+unit+'</span></div>').join('');
+  resultBars.innerHTML=keys.map(key=>'<div class="summary-row"><span>'+caption(key)+'</span><div class="track"><i></i></div><span><b></b> '+unit+'</span></div>').join('');
  }
  values.forEach((n,i)=>{
   const row=resultBars.children[i];
@@ -1682,7 +1805,7 @@ function displayClass(data){
   inviteBtn.hidden=studentPage;
   return;
  }
- const total=showDistribution(names.map(k=>data.counts[k]),'人');
+ const total=showDistribution(data.counts,'人');
  resultTitle.textContent='第 '+data.epoch+' 轮 · 全班 '+total+' 人 · 已完成 '+(total-data.counts.unfinished)+' 人';
  resultState.textContent='实时更新';
  resultState.className='synced';
@@ -1740,7 +1863,7 @@ if(!studentPage)document.addEventListener('visibilitychange',refreshSummary);
 document.addEventListener('schedule:finished',e=>{
  if(!privatePractice)return;
  const {scene:id,steps}=e.detail;
- practice[id][steps-2]++;
+ practice[id][steps]=(practice[id][steps]||0)+1;
  if(results.open)displayPractice();
 });
 document.addEventListener('schedule:changed',()=>{
@@ -1907,7 +2030,7 @@ function restoreProgress(id,d){
   if(!Array.isArray(row)||row.length>2)return null;
   const occupied=new Set();
   for(const k of row){
-   if(!['A','B','C','D'].includes(k)||seen.has(k)||cases[id].edges[k].some(n=>occupied.has(n)))return null;
+   if(typeof k!=='string'||!Object.prototype.hasOwnProperty.call(cases[id].edges,k)||seen.has(k)||cases[id].edges[k].some(n=>occupied.has(n)))return null;
    seen.add(k);cases[id].edges[k].forEach(n=>occupied.add(n));
   }
  }
